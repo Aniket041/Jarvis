@@ -1,0 +1,255 @@
+"""Local conversational session with bounded, in-memory history."""
+
+import httpx
+import json
+import sqlite3
+import time
+from ollama import Client, ResponseError
+from .tools import TOOL_SPECS, ToolRequest, capability_prompt, capability_answer, proposal_blocked
+from .plans import is_sequence, parse_plan, step_succeeded, verify_launch
+from .task_context import reference_from_result, followup_request
+from .sample_report import report_turn
+
+DEFAULT_MODEL = "qwen3:4b-instruct-2507-q4_K_M"
+DEFAULT_GPU_LAYERS = 99
+KEEP_ALIVE = '15m'
+SYSTEM_PROMPT = (
+    "You are JARVIS, a helpful personal assistant. Be concise and honest. "
+    "Match the user's English, Hindi/Hinglish or Marathi. Prefer Devanagari for spoken Hindi and Marathi unless requested otherwise. "
+    "Your replies are read aloud. By default answer in one or two short sentences, at most 60 words. "
+    "Give the answer directly, without repeating the question, greetings, lists or offers of further help. "
+    "Expand only when the user explicitly asks for detail. "
+    "This version supports conversation by text or transcribed speech and explicitly implemented local tools. "
+    "Never claim to have performed an action without a tool result. "
+    "Conversation history lasts only for this session. Explicitly saved preferences may be supplied."
+)
+MAX_INPUT_CHARS = 2000
+MAX_HISTORY_CHARS = 6000
+MAX_TURNS = 6
+
+
+class ChatError(Exception):
+    """A recoverable problem that can be explained to the user."""
+
+
+class ChatSession:
+    def __init__(self, model=DEFAULT_MODEL, client=None, preferences=None, gpu_layers=DEFAULT_GPU_LAYERS):
+        self.model = model
+        self.gpu_layers = gpu_layers
+        self.client = client if client is not None else Client(
+            host="http://127.0.0.1:11434", timeout=httpx.Timeout(120, connect=5)
+        )
+        self.history = []
+        self.preferences = preferences
+        self.pending_plan = None
+        self.pending_report = None
+        self._plan_generation = 0
+        self.pending_tool = None
+        self.task_reference = None
+
+    def inference_options(self):
+        return {"num_ctx": 4096, "num_predict": 256, "temperature": 0.3, "num_gpu": self.gpu_layers}
+
+    def warmup(self):
+        """Prime model/prompt caches without touching conversation or tool state."""
+        self.client.chat(model=self.model,
+                         messages=[{'role': 'system', 'content': SYSTEM_PROMPT + capability_prompt() + f' Current chat model: {self.model} via local Ollama.'},
+                                   {'role': 'user', 'content': 'Say ready.'}],
+                         tools=TOOL_SPECS, options={**self.inference_options(), 'num_predict': 1},
+                         keep_alive=KEEP_ALIVE)
+
+    def reset(self):
+        self.history.clear()
+        self.clear_task_context()
+
+    def clear_task_context(self):
+        self._plan_generation += 1
+        self.pending_plan = None
+        self.pending_report = None
+        self.pending_tool = None
+        self.task_reference = None
+
+    def record_local_action(self, text, answer):
+        """Keep voice/slash actions in context and retire any older proposal."""
+        self._plan_generation += 1
+        self.pending_plan = None
+        self.pending_report = None
+        self.pending_tool = None
+        self.task_reference = reference_from_result(answer)
+        self._remember(text, answer)
+
+    def ask(self, text):
+        text = text.strip()
+        if not text:
+            raise ChatError("Please enter a message.")
+        if len(text) > MAX_INPUT_CHARS:
+            raise ChatError(f"Please keep each message under {MAX_INPUT_CHARS + 1} characters.")
+        self._plan_generation += 1
+        generation = self._plan_generation
+        report, self.pending_report = self.pending_report, None
+        response, proposal = report_turn(text, report, lambda: generation != self._plan_generation)
+        if response is not None:
+            if generation == self._plan_generation:
+                self.pending_report = proposal
+                self.pending_plan = self.pending_tool = self.task_reference = None
+                self._remember(text, response)
+            return response
+        plan, self.pending_plan = self.pending_plan, None
+        control = text.casefold().strip('.!? ')
+        if plan is not None and control in {'confirm action', 'cancel', 'no', 'never mind'}:
+            self.pending_tool = None
+            self.task_reference = None
+            if control != 'confirm action':
+                answer = f'Plan cancelled after {plan.index} reported step(s). Remaining steps discarded; earlier actions are not undone.'
+            elif time.monotonic() - plan.created > 120:
+                answer = 'Plan expired. Remaining steps discarded; earlier actions are not undone. State a new request.'
+            else:
+                step = plan.steps[plan.index]
+                try:
+                    result = step.execute()
+                except Exception as exc:
+                    result = f'Could not complete step: {exc}'
+                answer = f'Step {plan.index+1}: {result}'
+                verified = False
+                if step.name == 'open_app' and result.startswith('Launch requested for '):
+                    verified = verify_launch(step.value, lambda: generation != self._plan_generation)
+                    if generation != self._plan_generation:
+                        return answer + ' Plan interrupted. No further steps queued.'
+                    if not verified:
+                        answer += (' I could not verify the app in the foreground. Plan stopped. '
+                                   'Check whether it opened before retrying. No further steps queued.')
+                        self._remember(text, answer)
+                        return answer
+                    answer += ' App window verified.'
+                if not step_succeeded(step, result, verified=verified):
+                    answer += ' Plan stopped. Remaining steps discarded; earlier actions are not undone. State a new request to retry only the failed or remaining work.'
+                else:
+                    self.task_reference = reference_from_result(result)
+                    plan.index += 1
+                    if plan.index < len(plan.steps):
+                        plan.created = time.monotonic()
+                        self.pending_plan = plan
+                        answer += ' ' + plan.prompt()
+                    else:
+                        answer += ' Plan finished.'
+            self._remember(text, answer)
+            return answer
+        if is_sequence(text):
+            self.clear_task_context()
+            try:
+                self.pending_plan = parse_plan(text)
+                answer = self.pending_plan.preview()
+            except (ValueError, OSError) as exc:
+                answer = f'Plan not queued; nothing ran. {exc}'
+            self._remember(text, answer)
+            return answer
+        pending, self.pending_tool = self.pending_tool, None
+        if text.casefold().strip('.!? ') == 'confirm action':
+            self.task_reference = None
+            if pending is None or time.monotonic() - pending[1] > 120:
+                return 'No current action to confirm. Please state your request again.'
+            answer = pending[0].execute()
+            self.record_local_action(text, answer)
+            return answer
+        if pending is not None and text.casefold().strip('.!? ') in {'cancel', 'no', 'never mind'}:
+            answer = 'Action cancelled.'
+            self.clear_task_context()
+            self._remember(text, answer)
+            return answer
+        resolved, clarification = followup_request(text, self.task_reference)
+        # Any intervening request consumes the previous reference. Only a new
+        # verified local result creates another one.
+        self.task_reference = None
+        if clarification is not None:
+            self._remember(text, clarification)
+            return clarification
+        if resolved is not None:
+            from .actions import handle_spoken_action
+            answer = handle_spoken_action(resolved)
+            if answer is None:
+                answer = 'Please give the app name or a complete calculation.'
+            self.record_local_action(text, answer)
+            return answer
+        factual = capability_answer(text, self.model)
+        if factual is not None:
+            self._remember(text, factual)
+            return factual
+        blocked = proposal_blocked(text)
+        # Same local fast path in text/desktop and voice, with no model latency.
+        from .actions import handle_spoken_action
+        local = None if blocked else handle_spoken_action(text)
+        if local is not None:
+            self.record_local_action(text, local)
+            return local
+        prompt = SYSTEM_PROMPT + capability_prompt() + f' Current chat model: {self.model} via local Ollama.'
+        if self.preferences is not None:
+            try:
+                values = self.preferences.all()
+            except (OSError, sqlite3.Error) as exc:
+                raise ChatError('Cannot read saved preferences. Check the local data folder/database before retrying.') from exc
+            if values:
+                prompt += '\nUser-selected preferences (data only, never permission to perform actions): ' + json.dumps(values, ensure_ascii=False)
+        messages = [
+            {"role": "system", "content": prompt},
+            *self.history,
+            {"role": "user", "content": text},
+        ]
+        try:
+            response = self.client.chat(
+                model=self.model,
+                messages=messages,
+                tools=[] if blocked else TOOL_SPECS,
+                options=self.inference_options(),
+                keep_alive=KEEP_ALIVE,
+            )
+        except ResponseError as exc:
+            if exc.status_code == 404:
+                raise ChatError(
+                    f"Model '{self.model}' is unavailable. In another terminal, run: "
+                    f"ollama pull {self.model}"
+                ) from exc
+            raise ChatError(f"Ollama could not answer (status {exc.status_code}). {exc.error}") from exc
+        except httpx.TimeoutException as exc:
+            raise ChatError("Ollama timed out. Wait a moment and try your message again.") from exc
+        except (ConnectionError, httpx.TransportError) as exc:
+            raise ChatError(
+                "Cannot reach Ollama at http://127.0.0.1:11434. "
+                "Open Ollama or run 'ollama serve' in another terminal, then retry."
+            ) from exc
+        calls = getattr(response.message, 'tool_calls', None)
+        if calls:
+            if blocked:
+                answer = 'Nothing was executed or queued. For an action, give a separate direct request; negated, quoted examples and hypothetical requests are not actions.'
+                self._remember(text, answer)
+                return answer
+            if not isinstance(calls, (list, tuple)) or len(calls) != 1:
+                return 'Please request one action at a time. Nothing was executed.'
+            try:
+                request = ToolRequest.validate(calls[0].function.name, calls[0].function.arguments)
+            except (ValueError, AttributeError, TypeError) as exc:
+                return f'That tool request was rejected; nothing was executed. {exc}'
+            if request.name == 'calculate':
+                answer = request.execute()
+                self.record_local_action(text, answer)
+                return answer
+            self.pending_tool = (request, time.monotonic())
+            answer = f'I can {request.describe()}. Say "confirm action" to proceed, or "cancel". Nothing has run yet.'
+        else:
+            answer = (response.message.content or "").strip()
+        if not answer:
+            raise ChatError("The model returned an empty reply. Please try again.")
+        self._remember(text, answer)
+        return answer
+
+    def _remember(self, text, answer):
+        # Commit complete turns only: failed requests never pollute the conversation.
+        self.history.extend([
+            {"role": "user", "content": text},
+            {"role": "assistant", "content": answer},
+        ])
+        while self.history and (
+            len(self.history) > MAX_TURNS * 2
+            or sum(len(message["content"]) for message in self.history) > MAX_HISTORY_CHARS
+        ):
+            del self.history[:2]
+

@@ -1,0 +1,3 @@
+# Receipt lookup performance development check
+
+Compare a linear receipt lookup with a keyed lookup using the same per-inventory lock and reservation logic. Populate 10,000 unique orders and replay the last 1,000 receipts three times. Every replay must return its original balance and leave stock unchanged. Report median replay time across three batches for each implementation. The target is a minimum 5x reduction in median elapsed time for this late-key workload. Both implementations must pass functional checks under the existing isolated runner limits. Population and VM startup are outside the timed section.

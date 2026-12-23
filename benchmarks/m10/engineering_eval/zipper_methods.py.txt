@@ -1,0 +1,26 @@
+# Assistant-written control for the renamed zipper exercise, never a model score.
+
+
+def left(self):
+    child = self.tree['left']
+    return None if child is None else Zipper(child, self, True, False)
+
+
+def right(self):
+    child = self.tree['right']
+    return None if child is None else Zipper(child, self, False, True)
+
+
+def up(self):
+    if self.parent is None:
+        return None
+    if self._left:
+        return self.parent.set_left(self.tree)
+    return self.parent.set_right(self.tree)
+
+
+def to_tree(self):
+    focus = self
+    while focus.parent is not None:
+        focus = focus.up()
+    return focus.tree

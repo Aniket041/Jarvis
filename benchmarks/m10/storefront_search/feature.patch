@@ -1,0 +1,81 @@
+--- a/src/productcatalogservice/product_catalog.go
++++ b/src/productcatalogservice/product_catalog.go
+@@ -16,6 +16,7 @@
+ 
+ import (
+ 	"context"
++	"slices"
+ 	"strings"
+ 	"time"
+ 
+@@ -60,10 +61,12 @@
+ func (p *productCatalog) SearchProducts(ctx context.Context, req *pb.SearchProductsRequest) (*pb.SearchProductsResponse, error) {
+ 	time.Sleep(extraLatency)
+ 
++	query := strings.ToLower(strings.TrimSpace(req.Query))
+ 	var ps []*pb.Product
+ 	for _, product := range p.parseCatalog() {
+-		if strings.Contains(strings.ToLower(product.Name), strings.ToLower(req.Query)) ||
+-			strings.Contains(strings.ToLower(product.Description), strings.ToLower(req.Query)) {
++		if strings.Contains(strings.ToLower(product.Name), query) ||
++			strings.Contains(strings.ToLower(product.Description), query) ||
++			slices.ContainsFunc(product.Categories, func(category string) bool { return strings.EqualFold(category, query) }) {
+ 			ps = append(ps, product)
+ 		}
+ 	}
+--- a/src/frontend/handlers.go
++++ b/src/frontend/handlers.go
+@@ -64,7 +64,8 @@
+ 		renderHTTPError(log, r, w, errors.Wrap(err, "could not retrieve currencies"), http.StatusInternalServerError)
+ 		return
+ 	}
+-	products, err := fe.getProducts(r.Context())
++	query := strings.TrimSpace(r.URL.Query().Get("q"))
++	products, err := fe.getProducts(r.Context(), query)
+ 	if err != nil {
+ 		renderHTTPError(log, r, w, errors.Wrap(err, "could not retrieve products"), http.StatusInternalServerError)
+ 		return
+@@ -111,6 +112,7 @@
+ 		"show_currency": true,
+ 		"currencies":    currencies,
+ 		"products":      ps,
++		"query":         query,
+ 		"cart_size":     cartSize(cart),
+ 		"banner_color":  os.Getenv("BANNER_COLOR"), // illustrates canary deployments
+ 		"ad":            fe.chooseAd(r.Context(), []string{}, log),
+--- a/src/frontend/rpc.go
++++ b/src/frontend/rpc.go
+@@ -42,9 +42,13 @@
+ 	return out, nil
+ }
+ 
+-func (fe *frontendServer) getProducts(ctx context.Context) ([]*pb.Product, error) {
+-	resp, err := pb.NewProductCatalogServiceClient(fe.productCatalogSvcConn).
+-		ListProducts(ctx, &pb.Empty{})
++func (fe *frontendServer) getProducts(ctx context.Context, query string) ([]*pb.Product, error) {
++	client := pb.NewProductCatalogServiceClient(fe.productCatalogSvcConn)
++	if query != "" {
++		resp, err := client.SearchProducts(ctx, &pb.SearchProductsRequest{Query: query})
++		return resp.GetResults(), err
++	}
++	resp, err := client.ListProducts(ctx, &pb.Empty{})
+ 	return resp.GetProducts(), err
+ }
+ 
+--- a/src/frontend/templates/home.html
++++ b/src/frontend/templates/home.html
+@@ -40,7 +40,13 @@
+         <div class="row hot-products-row px-xl-6">
+ 
+           <div class="col-12">
+-            <h3>Hot Products</h3>
++            <form action="{{ $.baseUrl }}/" method="get">
++              <label for="catalog-query">Search products</label>
++              <input id="catalog-query" type="search" name="q" value="{{ .query }}">
++              <button type="submit">Search</button>
++            </form>
++            <h3>{{ if .query }}Search results{{ else }}Hot Products{{ end }}</h3>
++            {{ if and .query (not .products) }}<p>No matching products.</p>{{ end }}
+           </div>
+ 
+           {{ range $.products }}

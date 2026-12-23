@@ -1,0 +1,11 @@
+# Direct dependencies. requirements.txt will lock the verified environment.
+ollama
+faster-whisper
+sounddevice
+numpy
+pyttsx3
+pywin32
+winrt-Windows.Graphics.Imaging
+winrt-Windows.Media.Ocr
+winrt-Windows.Storage.Streams
+openwakeword @ https://github.com/dscripka/openWakeWord/archive/368c03716d1e92591906a84949bc477f3a834455.zip

@@ -1,0 +1,24 @@
+{
+  "task": "dominoes",
+  "prior": ".cache/m10/expressions-ec707f81d8aa44f3bbebabdfed0aa62b.json",
+  "model": "qwen2.5-coder:7b",
+  "model_digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+  "options": {
+    "temperature": 0.2,
+    "num_predict": 400,
+    "num_ctx": 4096
+  },
+  "max_attempts": 2,
+  "generation_seconds": 180,
+  "hashes": {
+    "jarvis/expression_repair.py": "1c3b70ff374bd3948b09d012dde4ed58795e0b466e626b0803fe8871e392dc61",
+    "scripts/check_expression_repair.py": "c060b9531a28e0256d1564168a18c0019d4bc3e214e2f3e2d6e7a7e82d25b689",
+    "scripts/check_repair_transfer.py": "9b7c6c435e384557d28a7601b45dcf8a184ceed857c81c8d616b33662649c114",
+    "scripts/check_external_engineering.py": "a1569b50a9644205ec8aa18c90727cdae2f700d95842e6be4b0e10e5cefa735e",
+    "scripts/report_external_engineering.py": "4485165eaa3cfa196c7905794aa0d59cedd3834d82c82da922ad2ee2068dc725",
+    "jarvis/isolated_runner.py": "025e7fed70652703d31ac9a57204aa00479e654424322b1d09064db6816b0da4",
+    "scripts/evaluate_engineering_screen.py": "0ca8e508da62b7dfd8c6e2bdc093bf00959694b7b9721dafe4d4061c542c73de",
+    ".cache/m10/external-b73b3cf17fc94ce4bb00cf6458745644/101-dominoes.json": "6fd03177d8836aa941418261d883d9dd1b6c5084bde1f987e829fa12234e96c6",
+    ".cache/m10/external-b73b3cf17fc94ce4bb00cf6458745644/manifest.json": "651d10bd8fc77d1eff863930731c41240ab5a63cdabc445123b6b3431c847426"
+  }
+}

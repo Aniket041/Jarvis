@@ -1,0 +1,35 @@
+# Behavioral execution prerequisite - 2026-11-19
+
+Status: limited Linux/standard-library /code test implemented. Proposal generation still checks syntax without execution; explicit testing runs only in a disposable WSL container. Full milestone acceptance remains open. The historical checkpoints below describe earlier setup stages; current implementation is recorded at the end.
+
+Initial probe: docker not on PATH or at standard Docker Desktop binary path; WindowsSandbox.exe not found; wsl --status reports WSL not installed. These checks do not exhaust all custom VM installations. Windows is Home Single Language; HypervisorPresent=True, so misleading CPU virtualization flags are not evidence that BIOS virtualization is disabled.
+
+Setup checkpoint 2026-11-19: native elevated DISM enabled VirtualMachinePlatform and Microsoft-Windows-Subsystem-Linux with /NoRestart. Both logs report reboot required; WSL feature process returned 3010. Logs: .cache/isolation-dism-vmp.log and .cache/isolation-dism-wsl.log. No restart was performed. scripts/prepare_isolation.ps1 was prepared but execution policy blocked it before it ran; native DISM was used instead without changing execution policy or Application Control. The script is not the required resume path.
+
+Before enabling execution, provision and verify an approved disposable VM/container environment. Require no live-project write mount, no user home/credentials access, no network by default, a nonprivileged guest account, bounded CPU/memory/process/output/time, whole-environment termination on cancellation, and teardown after each run. Windows-specific integration needs a Windows-compatible guest. WSL by itself is not an isolation guarantee from Windows files.
+
+Copy only reviewed source/test inputs and pinned dependencies into the guest. Record candidate/input hashes and actual test exit codes, bounded stdout/stderr, timeout/cancellation and environment identity in the proposal manifest. Test reports must be invalidated if any input changes. Generated tests alone cannot establish correctness: preserve existing trusted tests and define acceptance criteria separately.
+
+Acceptance before activation: prove host-file/credential/network restrictions, enforce runaway-process/time/output limits, cancel and clean up a failed run, execute a known passing and failing fixture, reject stale reports and recover after restart. Never fall back to running generated code on the host when isolation is unavailable.
+
+Next implementation: after the user restarts Windows, verify optional-feature state and WSL status; finish the WSL runtime installation and provision a disposable container/VM boundary, then implement its runner and verify the above restrictions. No isolation acceptance test has passed yet; feature enablement is a prerequisite only.
+
+## Post-restart checkpoint - 2026-11-19
+
+User confirmed restart; administrator query found both features Enabled (enum2). Direct wsl --install did not install the runtime. WinGet non-elevated installation failed with0x80073d28; elevated WinGet succeeded after user UAC approval, exit0. WSL3.0.5.0, kernel6.18.58.1-1, default version2 verified. No additional restart requested.
+
+Microsoft's built-in container CLI is C:/Program Files/WSL/wslc.exe (not yet on this process PATH). Official documentation: https://learn.microsoft.com/en-us/windows/wsl/wsl-container . No Docker Desktop or Linux distribution installation was needed for the diagnostic container.
+
+Pinned official Python image: docker.io/library/python@sha256:e48f59cdba69a3cbd9ed2cf0f348d90d45a8d350d98134cf1070bc106ee9ed90 (downloaded from python:3.13-slim). scripts/check_isolation.py runs fixed diagnostics only, with no project mounts or generated source. Initial probe verified uid65534, all capability sets zero, loopback-only interface and blocked external connection, absent /mnt/c, memory.max268435456, cpu.max100000/100000, nproc32, file size1MiB. Cleanup succeeded; container list empty. Report .cache/isolation-probe.json.
+
+Important remaining limit: swap_max is max and /proc/swaps contains an approximately6GB device. Physical memory is bounded, but total memory+swap is not bounded to256MB. Need a verified per-run aggregate bound before activation, plus bounded writable storage, output/time/cancellation tests, known passing/failing fixtures and report binding. No generated code was executed and no runtime runner is enabled. Windows-specific tests cannot run in this Linux guest.
+
+## Current runner - 2026-11-19
+
+jarvis/isolated_runner.py creates first, then starts/attaches by a unique owned name, passes source by stdin and force-removes that container on completion/error/cancellation. Pinned image above; no network, capabilities, mounts or image pull during runs. Guest bootstrap sets no_new_privs and hard128MiB address space before submitted source; nproc8 bounds aggregate process address spaces to1GiB even with swap. Physical memory256MiB and CPU1; CPU time15s per process. CLI startup cannot tolerate RLIMIT_AS, so that limit is set by the trusted Python bootstrap. Writable tmpfs mounts /tmp32MiB, /var/tmp8MiB, /run1MiB, shm8MiB; file size1MiB, descriptors64, core dumps disabled. Output bounded64KiB, host deadline30s, single active run per Python process. Runs must be cooperative with the host process lifetime: forced host termination/orphan recovery is not implemented yet. No assertion of a hardened hostile-code security boundary.
+
+scripts/check_runner.py passed seven fixed fixtures: pass, fail, excessive allocation, excessive output, timeout, boundary checks and cancellation with a child process. Cleanup succeeded for all; no containers remained. scripts/check_review_execution.py passed real selected unittest execution, explicit apply and byte-exact rollback in an expendable project. Reports saved under .cache. Storage/process exhaustion and abrupt restart/orphan recovery still need acceptance.
+
+/code test ID | tests/test_NAME.py copies only the candidate module, one existing selected test and an empty jarvis initializer; standard-library Linux scope. Results persist with candidate/test hashes and image identity. Stale/failed/unclean/interrupted results block approval once testing was requested; never silently fall back to host execution. Syntax-only approval without requesting a test remains a separately disclosed existing behavior. Tests execute candidate code and are not tamper-proof proof of correctness; review independent acceptance criteria. Windows/full-project tests and dependencies remain unfinished.
+
+2026-11-19 superseding recovery/approval checkpoint: execution_journal.py now uses a cross-process OS lease and persistent ownership record. New runs or /code recover remove only the recorded, label-verified orphan; ambiguous creation fails closed. Abrupt-worker fixture recovery and next run pass. Nine resource/boundary/cancel fixtures and179 unit tests pass. Approval now requires passing current selected-test evidence plus cleanup; earlier syntax-only approval descriptions are historical. Windows VM investigation and remaining acceptance are in MILESTONE9_CHECKS.md.

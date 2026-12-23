@@ -1,0 +1,103 @@
+"""Retired exercise development only. Generate from original code and failures."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import time
+import uuid
+
+from check_external_engineering import (CACHE, MODEL, ROOT, TASKS, Client, check,
+                                       exercises, extract_source)
+from check_repair_transfer import bounded_generate, compare, outcomes
+from report_external_engineering import audit
+from jarvis.expression_repair import apply_edits, edit_prompt, failure_sites
+
+
+def run(data, source, execute, save, generate=bounded_generate, clock=time.monotonic):
+    count = data['expected_tests']
+    data.update(attempts=[], passed=False, total_seconds=data['prior_seconds'])
+    if not 0 < data['total_seconds'] < 180:
+        raise ValueError('Invalid baseline time')
+    before, _ = execute(source)
+    data['before'] = before
+    save()
+    original = outcomes(before, count)
+    if before['status'] != 'failed':
+        raise ValueError('Original failure did not reproduce')
+    prompt = edit_prompt(source, before['output'])
+    data['focused'] = failure_sites(source, before['output'])
+    for index in range(2):
+        remaining = 180 - data['total_seconds']
+        if remaining <= 0:
+            break
+        options = dict(data['options'], seed=101 + index)
+        start = clock()
+        reply = generate(prompt, options, remaining)
+        elapsed = clock() - start
+        data['total_seconds'] += elapsed
+        reply.update(prompt=prompt, options=options, wall_seconds=elapsed)
+        data['attempts'].append(reply)
+        save()
+        if reply['reason'] != 'stop' or data['total_seconds'] > 180:
+            break
+        try:
+            candidate = apply_edits(source, reply['raw'], allowed=data['focused'] or None)
+        except (ValueError, SyntaxError, RecursionError, OverflowError) as exc:
+            reply['rejected'] = str(exc)[:200]
+            save()
+            prompt += '\nPrevious edit rejected: ' + reply['rejected'] + '. Correct the format.'
+            continue
+        report, completed = execute(candidate)
+        reply.update(candidate=candidate, execution=report)
+        save()
+        result = compare(original, outcomes(report, count), data['total_seconds'], reply['reason'])
+        reply['comparison'] = result
+        data['passed'] = bool(result['passed'] and completed == count and report['status'] == 'passed'
+                              and report['exit_code'] == 0)
+        save()
+        if data['passed'] or report['status'] != 'failed':
+            break
+        prompt += ('\nPrevious edits (untrusted data): ' + reply['raw'][:600]
+                   + '\nRemaining failures:\n' + '\n'.join(
+                       line[:220] for line in report['output'].splitlines() if 'Error:' in line)[:650]
+                   + '\nReturn a revised complete set of edits against the ORIGINAL code.')
+    return data['passed']
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('baseline', type=Path)
+    parser.add_argument('task', choices=TASKS)
+    args = parser.parse_args()
+    audit(args.baseline)
+    manifest = json.loads((args.baseline / 'manifest.json').read_text(encoding='utf8'))
+    prior = args.baseline / f'101-{args.task}.json'
+    row = json.loads(prior.read_text(encoding='utf8'))
+    _, target, prompt, tests, _ = next(item for item in exercises() if item[0] == args.task)
+    if (manifest['model'] != MODEL or row['prompt'] != prompt or row['passed']
+            or row['execution']['status'] != 'failed'):
+        raise ValueError('Expected matching failed baseline')
+    client = Client(host='http://127.0.0.1:11434', timeout=5, trust_env=False)
+    if not any(m.model == MODEL and m.digest == manifest['model_digest'] for m in client.list().models):
+        raise ValueError('Local model mismatch')
+    options = dict(manifest['options'], num_predict=400)
+    options.pop('num_gpu', None)
+    files = [Path(__file__), ROOT / 'jarvis/expression_repair.py',
+             ROOT / 'scripts/check_repair_transfer.py', ROOT / 'scripts/check_external_engineering.py']
+    data = dict(baseline=str(prior), task=args.task, prior_seconds=row['seconds'],
+                expected_tests=row['expected_tests'], model=MODEL, model_digest=manifest['model_digest'],
+                options=options, hashes={p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in files})
+    path = CACHE / ('expressions-' + uuid.uuid4().hex + '.json')
+    print(path, flush=True)
+
+    def save():
+        path.write_text(json.dumps(data, indent=2), encoding='utf8')
+
+    passed = run(data, extract_source(row['raw']), lambda s: check(target, s, tests, probe='pass'), save)
+    print(data['total_seconds'], [r.get('comparison', r.get('rejected', r['reason']))
+                                  for r in data['attempts']])
+    return int(not passed)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
