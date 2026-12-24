@@ -1,0 +1,42 @@
+{
+ "licensing": [
+  "references",
+  "replay"
+ ],
+ "fiscal": [
+  "aggregate",
+  "fifo"
+ ],
+ "retirement": [
+  "scope",
+  "reverse"
+ ],
+ "conversion": [
+  "expand",
+  "snapshot"
+ ],
+ "quarantine": [
+  "abort",
+  "restore"
+ ],
+ "inventory": [
+  "restart",
+  "cover"
+ ],
+ "archive": [
+  "journal",
+  "aggregate"
+ ],
+ "closing": [
+  "contract",
+  "references"
+ ],
+ "outage": [
+  "fifo",
+  "replay"
+ ],
+ "scheduler": [
+  "scope",
+  "restart"
+ ]
+}

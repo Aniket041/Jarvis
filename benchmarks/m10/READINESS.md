@@ -182,3 +182,19 @@ The separate first-block diagnostic ran 18 modules in disposable containers with
 | 202 | pages | invalid source | Functional failed, AssertionError |
 
 Evidence in .cache/m10/fresh-10a-v1 including review.json. Diagnostics in .cache/m10/retired-10a-cf994fd82298485ebc3f6af97ba7aa6f. Run scripts/audit_10a.py to check the frozen inputs and list the original outcomes. Next development trial should require structured source and isolated contract validation on retired cases before using any more fresh tasks.
+
+## 24 December 2026 - Structured response evaluation
+
+Retired development tasks only. The final comparison used seed 101, temperature 0.2, 3072 context, four CPU threads, 1500 generated tokens and a 180 second generation ceiling. Each response needed an invariant, tradeoff, example and Python source as physical lines. The validator checks structure, starter imports and signatures and compilation. It cannot establish correctness. Only the offline disposable runner executes candidates. No private reference or failure output entered prompts.
+
+| Local model | Compiled and tested | Passed both phases | Receipt suffix under .cache/m10/structured-10a- |
+| --- | --- | --- | --- |
+| Qwen2.5 Coder 3B | 3/3 | 0/3 | e74231600e5f4b04a44deb6662e0dca9 |
+| Qwen3 4B Instruct | 2/3 | 0/3 | a1f02467aa724e38b39fc6c7024ff99e |
+| Qwen2.5 Coder 7B | 2/3 | 0/3 | a518e2d70ad94ea99a12c04774f22c2e and 88b83f5cf8574773a363a70256dda14b |
+
+Qwen3 publish had bad indentation and 7B checkpoint missed a colon. The seven executable candidates failed functional checks before recovery could be verified. Qwen3 checkpoint used the return value of store.save as an offset. The 7B model unloaded after each generation to conserve memory.
+
+Earlier string-source experiments included 3B trials 8e4ab4438cb44626869644aa141588ce and a1eb4ce65cff4330928db5c050867006 (five functional failures), Qwen3 8ecbccb685684c8c9a7cb7a149b288af (three timeouts) and 7eb02e24a7de4d249c32408ce5edb455 (two syntax failures and one functional failure). The 3B trials reused exhausted iterators, notified before validating revisions and treated a non-iterable store as a collection. All 13 executed cases across experiments confirmed cleanup. No fresh tasks consumed. Keep the frozen 75/100. Test whether extracting a phase plan from public requirements improves ordering and rollback before a fresh evaluation.
+
+24 December follow-up. Phase indexing retained all public clauses and grouped their numbers by validation, state and order, effects and recovery. The 3B trial in structured-10a-28bca70c8b154f289e00bfdf1f886718 compiled all three candidates but all failed functional assertions. Cleanup verified. Compilation and 574 project tests passed. The 23 development attempts include repeated work on three retired exercises. No new qualification evidence.

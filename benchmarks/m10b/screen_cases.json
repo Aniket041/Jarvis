@@ -1,0 +1,82 @@
+{
+  "lenses": {
+    "link": [
+      "cameras.rack,lens",
+      "optics.cabinet,serial",
+      "lab"
+    ],
+    "brief": "A camera may be stored without optics. A fitted lens is exclusively assigned to one camera. A fitted lens must already be registered when a camera is inserted."
+  },
+  "ledger": {
+    "link": [
+      "entries.book,page",
+      "pages.volume,number",
+      "firm"
+    ],
+    "brief": "Every journal entry must cite a page. Different entries may cite the same page. Page existence must be enforced immediately on insert."
+  },
+  "casting": {
+    "link": [
+      "roles.season,part,actor",
+      "performers.year,group,id",
+      "theatre"
+    ],
+    "brief": "A role can be vacant. No performer can take two roles. The cast list can be loaded before the performers, provided assigned people exist by commit."
+  },
+  "signal": {
+    "link": [
+      "samples.device",
+      "devices.id",
+      "station"
+    ],
+    "brief": "A reading always identifies one device. The same device can produce multiple readings. Readings can be loaded before the device record within one transaction."
+  },
+  "dock": {
+    "link": [
+      "trucks.lane,slot",
+      "reservations.line,time",
+      "yard"
+    ],
+    "brief": "Every truck needs a reservation. One reservation is good for only one truck. Its reservation can be loaded later in the same transaction."
+  },
+  "census": {
+    "link": [
+      "people.area,building",
+      "homes.district,number",
+      "town"
+    ],
+    "brief": "A person may have no home listed. Many people may share a home. When a home is specified it must exist before the person is inserted."
+  },
+  "festival": {
+    "link": [
+      "wristbands.zone,serial",
+      "passes.sector,number",
+      "festival"
+    ],
+    "brief": "Each wristband must belong to a pass. The pass cannot be used for more than one wristband. Reject an unregistered pass at insert time."
+  },
+  "fleet": {
+    "link": [
+      "tools.country,base,box",
+      "kits.nation,site,num",
+      "owner"
+    ],
+    "brief": "Tools may remain unassigned. One kit holds many tools. During the upload the kit record can follow its tools, as long as the link resolves by commit."
+  },
+  "orchard": {
+    "link": [
+      "branches.tree",
+      "trees.id",
+      "farm"
+    ],
+    "brief": "A branch always belongs to a tree. A tree can have many branches. Check on insertion and automatically remove the branches whenever their tree is removed."
+  },
+  "bundle": {
+    "link": [
+      "assets.site,room",
+      "rooms.location,num",
+      "company"
+    ],
+    "brief": "Multiple assets may share a room. A room must exist immediately, but allow partial keys where only the site is provided."
+  }
+}

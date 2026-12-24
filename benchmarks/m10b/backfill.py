@@ -45,6 +45,30 @@ def resume(db):
         count += changed
 
 
+def contract(db):
+    """Caller owns the transaction so publication and rollback are atomic."""
+    if not db.in_transaction or db.execute('PRAGMA foreign_keys').fetchone() != (1,):
+        raise ValueError('Require a transaction and enforced references')
+    if db.execute('SELECT 1 FROM payments WHERE currency IS NOT ? LIMIT 1', ('USD',)).fetchone():
+        raise ValueError('Incomplete backfill')
+    covering = db.execute("SELECT 1 FROM sqlite_schema WHERE type='index' "
+                          "AND name='payment_totals'").fetchone()
+    db.execute("""CREATE TABLE converted (
+        tenant INTEGER, request_id TEXT CHECK(length(trim(request_id))>0),
+        order_id INTEGER NOT NULL, cents INTEGER NOT NULL CHECK(cents>0),
+        currency TEXT NOT NULL DEFAULT 'USD' CHECK(currency='USD'),
+        PRIMARY KEY(tenant,request_id),
+        FOREIGN KEY(tenant,order_id) REFERENCES orders
+    ) STRICT""")
+    db.execute('INSERT INTO converted SELECT tenant,request_id,order_id,cents,currency FROM payments')
+    db.execute('DROP TABLE payments')
+    db.execute('ALTER TABLE converted RENAME TO payments')
+    db.execute('CREATE INDEX order_payments ON payments(tenant,order_id)')
+    if covering:
+        db.execute('CREATE INDEX payment_totals ON payments(tenant,order_id,cents)')
+    db.execute('PRAGMA user_version=2')
+
+
 def interrupted_worker():
     # The parent sets cwd to a disposable directory. Never accept an input path.
     with closing(connect('pilot.sqlite')) as db:

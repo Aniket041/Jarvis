@@ -11,6 +11,30 @@ from jarvis import windows_runner as runner
 
 
 class MonitorTests(TestCase):
+    def test_idle_request_restored_on_success_and_error(self):
+        for error in (False, True):
+            state = Mock(return_value=0x80000000)
+            notify = Mock()
+            def work():
+                with monitor.awake_for_test(notify, state):
+                    state.assert_called_once_with(0x80000001)
+                    if error:
+                        raise RuntimeError('cancelled')
+            if error:
+                with self.assertRaises(RuntimeError):
+                    work()
+            else:
+                work()
+            self.assertEqual(state.call_count, 2)
+            state.assert_called_with(0x80000000)
+            notify.assert_not_called()
+
+    def test_unavailable_idle_request_does_not_modify_previous_state(self):
+        state, notify = Mock(return_value=0), Mock()
+        with monitor.awake_for_test(notify, state):
+            self.assertIn('unavailable', notify.call_args.args[0])
+        state.assert_called_once_with(0x80000001)
+
     def test_deferred_review_needs_stable_readiness_and_expires(self):
         wait = monitor.ReviewWait(30)
         self.assertEqual(wait.observe([], 31), 'checking')

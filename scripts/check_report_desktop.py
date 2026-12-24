@@ -12,6 +12,7 @@ from unittest.mock import Mock, patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from jarvis import desktop, sample_report
 from jarvis.chat import ChatSession
+from jarvis.workspace import Workspace
 
 
 def widgets(root):
@@ -41,6 +42,30 @@ def scenario(root, workspace, session, entered, release):
     draft = 'My unsent draft'
     entry.insert(0, draft)
     root.geometry('780x540')
+    yield from press('Projects')
+    yield lambda: button('Send').instate(['!disabled'])
+    assert entry.get() == draft
+    assert any('/project new' in w.get('1.0', 'end') for w in widgets(root) if isinstance(w, tk.Text))
+    entry.delete(0, 'end')
+    entry.insert(0, '/project new Inventory')
+    yield from press('Send')
+    yield lambda: button('Send').instate(['!disabled'])
+    assert session.workspace.active and (workspace/'projects'/session.workspace.active).is_dir()
+    for command, expected in (
+            ('memory decision Use SQLite', 'Saved memory #1'),
+            ('memory find SQLite', 'decision: Use SQLite'),
+            ('job plan brief', 'Nothing has run'),
+            ('job approve 1', 'permission is off'),
+            ('allow jobs 5', 'allow jobs for 5 minutes'),
+            ('job approve 1', 'Job #1 queued'),
+            ('resources', 'MiB disk')):
+        entry.insert(0, '/project ' + command)
+        yield from press('Send')
+        yield lambda: button('Send').instate(['!disabled'])
+        assert any(expected in w.get('1.0', 'end') for w in widgets(root) if isinstance(w, tk.Text)), command
+    yield lambda: session.workspace.jobs.thread is None
+    assert (workspace/'projects'/session.workspace.active/'job-1/tasks.json').is_file()
+    entry.insert(0, draft)
     yield from press('Sample report')
     yield from press('By item')
     yield from press('Pause')
@@ -75,7 +100,7 @@ def main():
         workspace = Path(tmp)
         (workspace/'fixtures').mkdir()
         shutil.copyfile(sample_report.ROOT/'fixtures/sample_sales.html', workspace/'fixtures/sample_sales.html')
-        session = ChatSession(client=Mock())
+        session = ChatSession(client=Mock(), workspace=Workspace(workspace/'projects'))
         root = tk.Tk()
         entered, release = threading.Event(), threading.Event()
         publish = sample_report._publish

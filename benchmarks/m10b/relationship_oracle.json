@@ -1,0 +1,44 @@
+{
+  "mosaic": [
+    false,
+    false,
+    false
+  ],
+  "relay": [
+    true,
+    true,
+    false
+  ],
+  "parcel": [
+    false,
+    true,
+    true
+  ],
+  "clinic": [
+    true,
+    false,
+    true
+  ],
+  "studio": [
+    false,
+    true,
+    false
+  ],
+  "harbor": [
+    true,
+    false,
+    false
+  ],
+  "seedbank": [
+    false,
+    false,
+    true
+  ],
+  "orchestra": [
+    true,
+    true,
+    true
+  ],
+  "routing": null,
+  "archives": null
+}

@@ -31,8 +31,9 @@ REPORT_ERRORS = ('Sample report preparation failed', 'Calc conversion unavailabl
                  'Calc conversion timed out before export', 'Calc exported unexpected sales data',
                  'Calc did not exit after creating an export', 'Calc produced no CSV file',
                  'Calc conversion returned a failure code', 'Sample workbook changed during export')
-EXTRACT_SECONDS = 300
-TIMEOUT = 'Calc extraction exceeded five minutes'
+EXTRACT_SECONDS = 480
+HOST_EXTRACT_SECONDS = EXTRACT_SECONDS + 10
+TIMEOUT = f'Calc extraction exceeded {EXTRACT_SECONDS} seconds'
 MISSING = 'Windows Installer finished without the expected Calc executable'
 LAUNCH_ERROR = 'Windows Installer could not start'
 INSTALL_ERRORS = {
@@ -233,7 +234,7 @@ def check(profile):
         raise RuntimeError('Calc preview unavailable')
     print(STAGES[5], flush=True)
     try:
-        pair = guest_grid.read_cell_pair(target, fresh[1].frame)
+        pair = guest_grid.read_cell_pair(target, fresh[1].frame, calc_bridge=True)
         final = observe(marker, None, calc=True)
         if (not final or final[0] != target or display_geometry(final[1].frame) != plan.geometry
                 or book.read_bytes() != WORKBOOK):

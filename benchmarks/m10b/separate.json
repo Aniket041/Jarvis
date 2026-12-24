@@ -1,0 +1,42 @@
+{
+  "licensing": [
+    "Enforce that each invoice line belongs to an invoice in the same company even when invoice IDs repeat. The database must reject invalid links.",
+    "The client resends a charge ID after a dropped connection. Reject changed amounts and return the earlier payment for an identical retry."
+  ],
+  "fiscal": [
+    "Joining multiple deductions and multiple fees to one sale causes each deduction to be counted repeatedly.",
+    "One thread repeatedly takes the SQLite write lock while other workers already waiting never get a turn."
+  ],
+  "retirement": [
+    "Only the store that owns a report may read it. An auditor must never be permitted to post payments.",
+    "Roll back the most recent committed index change together with its migration number."
+  ],
+  "conversion": [
+    "Historical records need a new field filled in stages while older payment clients keep inserting without it.",
+    "A report runs three SELECTs. All must see one consistent point in time while other clients commit."
+  ],
+  "quarantine": [
+    "Make a new working database from a reliable backup after the original file became unreadable.",
+    "The operator interrupted an incomplete write transaction and none of its changes should appear."
+  ],
+  "inventory": [
+    "Our transaction fails with SQLITE_BUSY_SNAPSHOT after an intervening commit. How do we retry the pricing calculation?",
+    "A sum grouped by order for one tenant is slow because the existing index lacks the cents column."
+  ],
+  "archive": [
+    "The backup has already been loaded. Bring it forward to exactly the last good receipt before an accidental import using the transaction archive.",
+    "Separate child tables have multiple matches each. A join produces a Cartesian product and inflated financial totals."
+  ],
+  "closing": [
+    "After every row has been filled in, disallow explicit NULL for our new field but still supply a default when omitted.",
+    "An order must reference a customer under the very same merchant. Different merchants use identical customer numbers. Enforce this in the schema."
+  ],
+  "outage": [
+    "Enforce first-come first-served admission to writes among local threads to prevent starvation.",
+    "After a lost acknowledgement the caller submits the same request identifier again. Never create a second payment."
+  ],
+  "scheduler": [
+    "A caller supplies a forged tenant number and gains access to another client's data. How should the service handle identity?",
+    "A transaction based its decision on an old read and SQLite refuses to upgrade it to a write after a competing commit."
+  ]
+}

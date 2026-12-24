@@ -15,10 +15,19 @@ Updated 2026-12-24. See the [hybrid delivery plan](HYBRID_PLAN.md) and [review r
 | 9. Reviewed coding assistance | Complete - 2026-12-01, single-file reviewed coding | Suggest source changes as reviewable diffs, run tests in an isolated workspace, require approval before applying/restarting, and support rollback. No unrestricted self-modification. |
 | 10. Expert-level coding/execution, database architecture and ethical hacking | In progress - 10A at 75/100 with fresh coding evaluation open | Pass the designated track reviews, held-out evaluations, three advanced portfolios and an integrated build/database/security/recovery capstone; see qualification gates below. |
 | 11. Real-time computer understanding and control | In progress - 11A complete for tested Windows scope, 11B and 11C open | Pass the screen, GUI automation and advanced autonomy checks below. Document tested Windows apps and limitations. |
+| 12A. Persistent workspace and project management | Complete - 2026-12-24, local records | Create, select and restore projects with requirements, tasks, notes and activity history across process restarts. |
+| 12B. Local knowledge | Complete for explicit project memory, 2026-12-24 | Save, search, correct, delete and optionally recall relevant records across sessions. |
+| 12C. Workspace permissions | Complete for project scopes, 2026-12-24 | Expiry, denial, revocation, per-job approval and local audit history. Existing system guards remain separate. |
+| 12D. Background execution | Complete for three fixed local jobs, 2026-12-24 | Approve, monitor, pause, resume, cancel and restore verified work after interruption. App must be open. |
+| 12E. Resource management and routing | Complete for local workspace routes, 2026-12-24 | Gate jobs on RAM and disk, record step timings, preserve model defaults and optionally route reviewed coding locally. |
+
+### 12A acceptance
+
+Verified CLI creation and abrupt process exit followed by desktop restoration, isolated sessions, transaction rollback and a real Tk project creation check. The workspace records progress by explicit command. Background execution and automatic knowledge retrieval remain separate work.
 
 ## Delivery decision, 14 December 2026
 
-Hybrid AI is planned as an optional route for eligible tasks. Preserve a persistent Offline mode and test a disconnected restart and return from Hybrid before release. Report capability separately by mode. The current runtime is local. 10B has started with a [disposable SQLite pilot](benchmarks/m10b/README.md). Full qualification remains open. The owner designated Codex to perform all internal project reviews, including 10B, 10C and the capstone. Keep separate test oracles, mandatory execution evidence and owner approvals for consequential actions. Prior references to outside sign-off are historical.
+Hybrid AI is planned as an optional route for eligible tasks. Preserve a persistent Offline mode and test a disconnected restart and return from Hybrid before release. Report capability separately by mode. The current runtime is local. 10B passed the [local SQLite portfolio](benchmarks/m10b/REVIEW.md). The [10B verification layer](benchmarks/m10b/TIMING.md) and [PostgreSQL drills](benchmarks/m10b/SERVER.md) passed at the documented scope. Unassisted expert model claims remain unsupported. The owner designated Codex to perform all internal project reviews, including 10B, 10C and the capstone. Keep separate test oracles, mandatory execution evidence and owner approvals for consequential actions. Prior references to outside sign-off are historical.
 
 ## Technology selection decision, 19 December 2026
 
@@ -106,7 +115,7 @@ Status: in progress. The first 10A development benchmark is calibrated. Expert q
 
 ### 10A. Complex coding and execution - senior/staff engineering target
 
-The [18 December evaluation](benchmarks/m10/READINESS.md) scored 0/10 in each run. The fresh qualification gate remains open at 75/100.
+The [18 December evaluation](benchmarks/m10/READINESS.md) scored 0/10 in each run. The fresh qualification gate remains open at 75/100. On 24 December three local models each passed 0/3 retired development tasks in the structured output comparison. No qualification points awarded.
 
 - Understand unfamiliar multi-module repositories, requirements and architectural constraints. Produce design decisions, API/data contracts, dependency analysis and implementation plans with explicit tradeoffs.
 - Implement cross-service features, complex refactoring, concurrency/async behavior and failure recovery. Diagnose race conditions, deadlocks, resource leaks and performance regressions using reproducible evidence.
@@ -115,6 +124,8 @@ The [18 December evaluation](benchmarks/m10/READINESS.md) scored 0/10 in each ru
 - Acceptance portfolio: an unfamiliar repository feature spanning at least two services, a concurrency defect diagnosis/fix, and a measured performance improvement. Each must pass independently specified functional/regression tests and predeclared latency/resource budgets. Demonstrate interrupted execution recovery and rollback. The owner designated Codex as internal reviewer for 10A on 2026-12-13 and extended that role across the project on 2026-12-14. The [assistant review](benchmarks/m10/ASSISTANT_REVIEW.md) approves the development portfolio and replaces outside reviewer sign-off for this track. Independently specified tests, budgets and fresh evaluation scores still apply. Current internal score is 75/100. The [supplementary acceptance checks](benchmarks/m10/ACCEPTANCE.md) use fixed catalog expectations and a separate serial-history model. Fresh evaluation remains open.
 
 ### 10B. Database design - database architect target
+
+24 December 2026. [Reviewed SQLite portfolio](benchmarks/m10b/REVIEW.md) complete. The explicit symptom guide passed two internal runs. The [schema verification experiment](benchmarks/m10b/GUARDED.md) matched 10/10 twice on known contracts with new wording. The [relationship trial](benchmarks/m10b/RELATIONSHIPS.md) passed all 24 explicit template combinations. 25 December 2026. 10B complete for scoped local design and reviewed execution. [Two fresh timing sets](benchmarks/m10b/TIMING.md) passed twice with verification, including abstentions. [PostgreSQL 17](benchmarks/m10b/SERVER.md) passed authorization and recovery. Broader systems and autonomous administration remain unverified.
 
 - Model complex domains, normalization/intentional denormalization, constraints, indexing and query design. Explain relational versus document/event/analytical storage choices and consistency tradeoffs rather than adding infrastructure by default.
 - Validate isolation levels, concurrent transactions, locking/deadlocks, idempotency and tenant isolation. Design permissions, encryption/key handling, auditability and data-retention requirements.

@@ -1,0 +1,23 @@
+[
+  {
+    "version": "postgres (PostgreSQL) 17.12",
+    "recovered": 1000,
+    "accounts": 3,
+    "restore_ms": 360.62,
+    "passed": true
+  },
+  {
+    "version": "postgres (PostgreSQL) 17.12",
+    "recovered": 1000,
+    "accounts": 3,
+    "restore_ms": 490.28,
+    "passed": true
+  },
+  {
+    "version": "postgres (PostgreSQL) 17.12",
+    "recovered": 1000,
+    "accounts": 3,
+    "restore_ms": 530.5,
+    "passed": true
+  }
+]

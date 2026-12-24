@@ -16,7 +16,9 @@ from jarvis.engineering_response import SCHEMA, decode, request
 def trial(name, folder, model, digest):
     starter, contract = TASKS[name]
     args = dict(model=model, messages=[dict(role='user', content=request(starter, contract))],
-                options=dict(OPTIONS, seed=101), format=SCHEMA)
+                options=dict(OPTIONS, seed=101, num_thread=4), format=SCHEMA)
+    if model == 'qwen2.5-coder:7b':
+        args['keep_alive'] = 0  # Release model memory before booting the test container.
     receipt = folder / (name + '.json')
     row = dict(official=False, retired_manifest=EXPECTED, model_digest=digest, task=name, args=args, state='submitted')
     receipt.write_text(json.dumps(row), encoding='utf8')

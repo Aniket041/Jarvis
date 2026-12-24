@@ -12,7 +12,7 @@ import win32gui
 import win32process
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from jarvis.guest_grid import GridError, WRONG_CELL, read_cell_pair, preview_cell
+from jarvis.guest_grid import AMBIGUOUS, NO_GRID, GridError, WRONG_CELL, read_cell_pair, preview_cell
 
 
 FIXTURE = r"""
@@ -22,25 +22,30 @@ $window = New-Object Windows.Window
 $window.Title = $marker
 $window.Width = 540
 $window.Height = 310
+$panel = New-Object Windows.Controls.StackPanel
+for ($i=0; $i -lt $copies; $i++) {
 $grid = New-Object Windows.Controls.DataGrid
 $grid.IsReadOnly = $true
 $grid.CanUserAddRows = $false
 $grid.LayoutTransform = New-Object Windows.Media.ScaleTransform($factor, $factor)
 $grid.ItemsSource = @([PSCustomObject]@{Item='Item';Quantity='Quantity'},
                       [PSCustomObject]@{Item='Sample';Quantity=$quantity})
-$window.Content = $grid
+if ($copies -eq 1) { $window.Content = $grid }
+else { [void]$panel.Children.Add($grid) }
+}
+if ($copies -ne 1) { $window.Content = $panel }
 $window.ShowDialog() | Out-Null
 """
 
 
-def check(factor, quantity):
+def check(factor, quantity, copies=1, *, bridge=False):
     marker = 'JARVIS fixture ' + uuid.uuid4().hex
-    if factor not in (1, 1.25, 1.5) or quantity not in ('42', '43'):
+    if factor not in (1, 1.25, 1.5) or quantity not in ('42', '43') or copies not in (0, 1, 2):
         raise ValueError('Unsupported fixture')
     proc = subprocess.Popen(
         [r'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe',
          '-NoProfile', '-NonInteractive', '-STA', '-Command',
-         f"$marker='{marker}'; $factor={factor}; $quantity='{quantity}';" + FIXTURE],
+         f"$marker='{marker}'; $factor={factor}; $quantity='{quantity}'; $copies={copies};" + FIXTURE],
         creationflags=subprocess.CREATE_NO_WINDOW)
     hwnd = None
     try:
@@ -61,18 +66,22 @@ def check(factor, quantity):
             x, y, right, bottom = win32gui.GetWindowRect(hwnd)
             dpi = ctypes.windll.user32.GetDpiForWindow(wintypes.HWND(hwnd))
             frame = SimpleNamespace(origin=(x, y), width=right-x, height=bottom-y, dpi=dpi)
-            return read_cell_pair((hwnd, proc.pid, marker), frame)
+            return read_cell_pair((hwnd, proc.pid, marker), frame, calc_bridge=bridge)
 
         time.sleep(.8)
-        if quantity == '43':
+        if quantity == '43' or copies != 1:
+            expected = {0: NO_GRID, 1: WRONG_CELL, 2: AMBIGUOUS}[copies]
+            if bridge and copies == 0:
+                from jarvis.guest_grid import EXIT_ERRORS
+                expected = EXIT_ERRORS[21]
             try:
                 sample()
             except GridError as exc:
-                if str(exc) != WRONG_CELL:
+                if str(exc) != expected:
                     raise
-                print('Wrong value rejected')
+                print('Expected refusal:', expected)
                 return
-            raise AssertionError('Wrong B2 content was accepted')
+            raise AssertionError('Invalid B2 fixture was accepted')
         first, second = sample()
         print('Grid DPI', first.geometry[-1], 'layout scale', factor, preview_cell(first, second).summary())
         x, y = first.geometry[2]
@@ -101,3 +110,6 @@ if __name__ == '__main__':
     for scale in (1, 1.25, 1.5):
         check(scale, '42')
     check(1, '43')
+    check(1, '42', copies=0)
+    check(1, '42', copies=2)
+    check(1, '42', copies=0, bridge=True)

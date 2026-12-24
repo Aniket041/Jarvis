@@ -1,0 +1,44 @@
+{
+  "lenses": [
+    true,
+    false,
+    false
+  ],
+  "ledger": [
+    false,
+    true,
+    false
+  ],
+  "casting": [
+    true,
+    false,
+    true
+  ],
+  "signal": [
+    false,
+    true,
+    true
+  ],
+  "dock": [
+    false,
+    false,
+    true
+  ],
+  "census": [
+    true,
+    true,
+    false
+  ],
+  "festival": [
+    false,
+    false,
+    false
+  ],
+  "fleet": [
+    true,
+    true,
+    true
+  ],
+  "orchard": null,
+  "bundle": null
+}

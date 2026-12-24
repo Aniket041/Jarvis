@@ -1,0 +1,82 @@
+{
+  "stations": {
+    "link": [
+      "orders.stall",
+      "stalls.id",
+      "market"
+    ],
+    "brief": "Orders can be unassigned. Several orders may point to the same stall. If assigned, the stall must already exist when the order is stored."
+  },
+  "studies": {
+    "link": [
+      "results.cohort,slot",
+      "participants.group_id,slot",
+      "trial"
+    ],
+    "brief": "Every result needs a participant and a participant can have at most one result. Verify immediately."
+  },
+  "cruises": {
+    "link": [
+      "excursions.route,leg",
+      "legs.id,seq",
+      "operator"
+    ],
+    "brief": "Each excursion requires a leg. There can be several excursions on a single leg. The parent leg may appear later in the transaction."
+  },
+  "authors": {
+    "link": [
+      "drafts.language,edition,editor",
+      "editors.lang,ed,id",
+      "press"
+    ],
+    "brief": "A draft may have no editor. Many drafts can use one editor. Unresolved editors must be rejected at commit."
+  },
+  "carriages": {
+    "link": [
+      "railcars.series,bay",
+      "bays.line,number",
+      "yard"
+    ],
+    "brief": "A railcar may be unassigned. A bay must not be shared between railcars. The bay must exist before the railcar is inserted."
+  },
+  "flights": {
+    "link": [
+      "cargo.country,port",
+      "airports.nation,code",
+      "airline"
+    ],
+    "brief": "Every cargo row needs a destination airport. More than one cargo row may use the same airport. Reject absent airports upon insertion."
+  },
+  "awards": {
+    "link": [
+      "medals.season,place",
+      "rankings.year,position",
+      "event"
+    ],
+    "brief": "A medal must have a ranking, and each ranking can receive only one medal. The ranking can be filled in by commit."
+  },
+  "berths": {
+    "link": [
+      "cabinets.row_no,code",
+      "panels.bank,id",
+      "building"
+    ],
+    "brief": "A cabinet can be left without a panel. Only one cabinet may use a given panel. The panel can arrive later in the same transaction."
+  },
+  "legacy": {
+    "link": [
+      "envelopes.box",
+      "boxes.id",
+      "depot"
+    ],
+    "brief": "Every envelope needs a box. Several share a box. Check immediately and automatically propagate any change of box identifier."
+  },
+  "split": {
+    "link": [
+      "visits.person",
+      "people.id",
+      "agency"
+    ],
+    "brief": "A visit may be unassigned. Several visits can have the same person. Permit references across tenants and check immediately."
+  }
+}

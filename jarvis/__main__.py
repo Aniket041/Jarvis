@@ -8,6 +8,8 @@ from .app_catalog import close_app, list_apps
 from .actions import open_app
 from .search import search_files
 from .memory import PreferenceStore, handle_memory_command, HELP as MEMORY_HELP
+from .resources import CODING_RAM_MB
+from .database_review import handle_database_command
 
 
 def run_chat(session, read=input, write=print):
@@ -20,7 +22,9 @@ def run_chat(session, read=input, write=print):
             if not text:
                 continue
             from .code_review import handle_code_command
-            code_result = handle_code_command(session, text)
+            code_result = handle_database_command(text, session)
+            if code_result is None:
+                code_result = handle_code_command(session, text)
             if code_result is not None:
                 write(code_result)
                 continue
@@ -33,6 +37,8 @@ def run_chat(session, read=input, write=print):
                 break
             if command == "/help":
                 write(MEMORY_HELP)
+                write("/db for an offline SQLite tenant relationship check.")
+                write("/project manages local projects, requirements, notes and tasks.")
                 write("/code opens the text-only reviewed code proposal workflow.")
                 write('Try "Create a sample sales report by region" to preview the local test workflow.')
                 write("/apps lists installed apps; /apps refresh rescans; /close NAME requests normal window closure.")
@@ -61,7 +67,7 @@ def run_chat(session, read=input, write=print):
                 session.record_local_action(text, answer)
                 write(answer)
                 continue
-            if text.startswith("/"):
+            if text.startswith("/") and command.split()[0] != '/project':
                 write("Unknown command. Type /help for available commands.")
                 continue
             write("JARVIS is thinking...", flush=True)
@@ -78,6 +84,8 @@ def run_chat(session, read=input, write=print):
 def main():
     parser = argparse.ArgumentParser(description="Chat with JARVIS using a local Ollama model.")
     parser.add_argument("--model", default=DEFAULT_MODEL, help="Installed Ollama model name")
+    parser.add_argument('--coding-model', choices=tuple(CODING_RAM_MB),
+                        help='Optional installed local model for reviewed code only')
     parser.add_argument('--cpu', action='store_true', help='Use CPU-only chat instead of GPU acceleration')
     parser.add_argument("--voice", action="store_true", help="English voice conversation with Enter-to-record controls")
     parser.add_argument("--desktop", action="store_true", help="Open the quiet text desktop interface")
@@ -90,6 +98,8 @@ def main():
     parser.add_argument("--list-audio-devices", action="store_true", help="List audio devices and exit")
     parser.add_argument("--test-speaker", action="store_true", help="Play a short spoken test without loading the speech model or microphone")
     args = parser.parse_args()
+    if args.coding_model and (args.voice or args.hands_free or args.startup or args.list_audio_devices or args.test_speaker):
+        parser.error('--coding-model is for text or desktop sessions only')
     if args.listen and not args.hands_free:
         parser.error('--listen requires --hands-free')
     if args.minimized and not args.hands_free:
@@ -111,7 +121,8 @@ def main():
             parser.error('--desktop cannot be combined with audio options')
         from .desktop import run_desktop
         store = PreferenceStore()
-        return run_desktop(ChatSession(model=args.model, preferences=store, gpu_layers=0 if args.cpu else DEFAULT_GPU_LAYERS), store)
+        return run_desktop(ChatSession(model=args.model, preferences=store, coding_model=args.coding_model,
+                                       gpu_layers=0 if args.cpu else DEFAULT_GPU_LAYERS), store)
     if args.test_speaker:
         from .voice import VoiceEngine, VoiceError
         engine = VoiceEngine()
@@ -139,7 +150,8 @@ def main():
             return 1
         from .voice import run_voice
         return run_voice(ChatSession(model=args.model, preferences=PreferenceStore(), gpu_layers=0 if args.cpu else DEFAULT_GPU_LAYERS), device=args.input_device)
-    return run_chat(ChatSession(model=args.model, preferences=PreferenceStore(), gpu_layers=0 if args.cpu else DEFAULT_GPU_LAYERS))
+    return run_chat(ChatSession(model=args.model, preferences=PreferenceStore(), coding_model=args.coding_model,
+                                gpu_layers=0 if args.cpu else DEFAULT_GPU_LAYERS))
 
 
 if __name__ == "__main__":

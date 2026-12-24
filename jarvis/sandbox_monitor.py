@@ -1,6 +1,6 @@
 ﻿"""Host monitor for the dedicated Windows clone. Only a fixed simulation is offered."""
 import base64
-import ctypes
+from contextlib import contextmanager
 import hashlib
 from datetime import datetime
 import io
@@ -14,6 +14,7 @@ import zipfile
 from . import windows_runner as runner
 from . import sandbox_metrics, guest_documents, guest_calc, guest_grid
 from .windows_isolation import isolation_issues
+from .resources import memory_mb
 
 MARKER = runner.ROOT / '.cache/execution/windows-active'
 HISTORY = MARKER.with_name('monitor.log')
@@ -66,7 +67,7 @@ def guest_source(*, documents=False, calc=False, sales=False, selection=False):
                 raise ValueError('Selection requires only a disposable Notepad draft.')
             files.append(root/'guest_selection.py')
         if calc:
-            files.extend((root/'guest_calc.py', root/'guest_grid.py'))
+            files.extend((root/'guest_calc.py', root/'guest_grid.py', root/'guest_calc_access.py'))
         if sales:
             from .sample_report import sample_page
             files.append(root/'sample_report.py')
@@ -91,15 +92,6 @@ with tempfile.TemporaryDirectory() as tmp:
     print('Package staged', flush=True)
     exec({fixture!r})
 """
-
-
-def memory_mb():
-    # MEMORYSTATUSEX consists of two DWORDs and seven 64-bit fields.
-    stats = (ctypes.c_ulonglong * 8)()
-    stats[0] = ctypes.sizeof(stats)
-    if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(stats)):
-        raise OSError('Memory query failed')
-    return stats[2] // (1024 * 1024)
 
 
 def inspect_guest():
@@ -204,6 +196,25 @@ class SimulationRequest:
                 or any(a is not b for a, b in zip(options, self._reviewed_options, strict=True))):
             raise ValueError('This request is invalid or already used.')
         return source, self._visible
+
+
+@contextmanager
+def awake_for_test(notify, set_state=None):
+    """On the dedicated monitor worker only. No display, away mode or power plan change."""
+    import ctypes
+    continuous, system_required = 0x80000000, 1
+    if set_state is None:
+        set_state = ctypes.windll.kernel32.SetThreadExecutionState
+        set_state.argtypes = [ctypes.c_uint32]
+        set_state.restype = ctypes.c_uint32
+    previous = set_state(continuous | system_required)
+    try:
+        if not previous:
+            notify('Idle sleep protection unavailable. Keep the PC awake during this test.')
+        yield
+    finally:
+        if previous and not set_state(continuous | previous):
+            notify('Idle sleep request will clear when the test worker exits.')
 
 
 def run_check(password, cancel, notify, *, request, emergency=None):
@@ -336,9 +347,11 @@ def main():
             status.set('History unavailable')
 
     def worker(password, request):
+        def notify(message):
+            queue.put(('event', message))
         try:
-            result = run_check(password, cancel, lambda s: queue.put(('event', s)),
-                               request=request, emergency=emergency)
+            with awake_for_test(notify):
+                result = run_check(password, cancel, notify, request=request, emergency=emergency)
         except StartupBlocked as exc:
             result = str(exc)
         except Exception as exc:

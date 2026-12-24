@@ -6,13 +6,16 @@ import threading
 from .app_catalog import close_app, list_apps
 from .actions import open_app
 from .chat import ChatError
+from .database_review import handle_database_command
 from .memory import handle_memory_command, HELP as MEMORY_HELP
 from .search import search_files
 
 
 def respond(session, text, store):
     from .code_review import handle_code_command
-    code_result = handle_code_command(session, text)
+    code_result = handle_database_command(text, session)
+    if code_result is None:
+        code_result = handle_code_command(session, text)
     if code_result is not None:
         return code_result
     result = handle_memory_command(text, store)
@@ -39,9 +42,9 @@ def respond(session, text, store):
         return answer
     if verb == '/help':
         return ('Try "Create a sample sales report by region" to preview the local test workflow. '
-                '/code for reviewed code proposals; /apps; /apps refresh; /close APP; /reset; '
+                '/db for a SQLite tenant relationship check; /project for local projects and tasks; /code for reviewed code proposals; /apps; /apps refresh; /close APP; /reset; '
                 '/open notepad; /open calculator; /open browser; /find README; ' + MEMORY_HELP)
-    if verb.startswith('/'):
+    if verb.startswith('/') and verb != '/project':
         return 'Unknown command. Type /help.'
     return session.ask(text)
 
@@ -140,6 +143,10 @@ def run_desktop(session, store):
                         command=lambda: submit('Create a sample sales report', preserve_draft=True))
     sample.grid(row=0, column=1, sticky='e')
     buttons.append(sample)
+    projects = ttk.Button(footer, text='Projects',
+                          command=lambda: submit('/project', preserve_draft=True))
+    projects.grid(row=0, column=2, sticky='e', padx=(6, 0))
+    buttons.append(projects)
     task_buttons = []
     for _ in range(5):
         button = ttk.Button(report_panel)

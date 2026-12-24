@@ -11,7 +11,21 @@ UNAVAILABLE = 'B2 accessibility provider unavailable'
 AMBIGUOUS = 'Expected one visible spreadsheet grid'
 WRONG_CELL = 'Could not verify B2 and its expected value'
 CHANGED = 'Workbook window, display or B2 changed'
-FAILURES = (UNAVAILABLE, AMBIGUOUS, WRONG_CELL, CHANGED)
+QUERY_SECONDS = 30  # Guest desktop allows 120s including up to 80s for Calc startup.
+TIMED_OUT = 'B2 accessibility query timed out after 30 seconds'
+NO_GRID = 'Calc exposed no visible UI Automation grid'
+TREE_LIMIT = 'Calc accessibility scan reached the 500-control limit'
+NO_VALUE = 'B2 does not expose the UI Automation value pattern'
+NO_ITEM = 'B2 does not expose the UI Automation grid item pattern'
+QUERY_FAILED = 'Calc accessibility provider failed during the grid query'
+INVALID_REPLY = 'Invalid B2 accessibility response'
+EXIT_ERRORS = {11: CHANGED, 12: AMBIGUOUS, 13: WRONG_CELL, 14: NO_GRID, 15: TREE_LIMIT,
+               16: NO_VALUE, 17: NO_ITEM, 18: QUERY_FAILED,
+               19: 'Calc accessibility bridge unavailable',
+               20: 'Incomplete Calc accessibility tree',
+               21: 'Neither UI Automation nor MSAA exposed a visible grid',
+               22: 'Calc did not expose the IAccessible2 table interface'}
+FAILURES = (UNAVAILABLE, TIMED_OUT, INVALID_REPLY, *EXIT_ERRORS.values())
 
 
 class GridError(RuntimeError):
@@ -24,6 +38,10 @@ QUERY = r"""
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName UIAutomationClient
 Add-Type -AssemblyName UIAutomationTypes
+function Bounds($node) {
+    $r = $node.Current.BoundingRectangle
+    @([int]$r.X,[int]$r.Y,[int]$r.Width,[int]$r.Height)
+}
 function Read-Cell {
 $root = [Windows.Automation.AutomationElement]::FromHandle([IntPtr]$window)
 if ($root.Current.ProcessId -ne $owner -or $root.Current.IsOffscreen -or !$root.Current.IsEnabled) { exit 11 }
@@ -45,11 +63,19 @@ while ($queue.Count) {
     }
     $child = $walk.GetFirstChild($node)
     while ($null -ne $child) {
-        if (--$remaining -le 0) { exit 12 }
+        if (--$remaining -le 0) { exit 15 }
         $queue.Enqueue($child)
         $child = $walk.GetNextSibling($child)
     }
 }
+if ($grids.Count -eq 0) {
+    if (!$allowCalcBridge) { exit 14 }
+    if ($null -ne $script:heldCell) { exit 11 }
+    $script:usedBridge = $true
+    Read-CalcTable
+    return
+}
+if ($script:usedBridge) { exit 11 }
 if ($grids.Count -ne 1) { exit 12 }
 $sheet = $grids[0]
 $grid = $sheet.GetCurrentPattern([Windows.Automation.GridPattern]::Pattern)
@@ -61,22 +87,22 @@ if ($null -eq $script:heldCell) {
 $cell = $script:heldCell
 if ($null -eq $cell -or $cell.Current.ProcessId -ne $owner -or $cell.Current.IsOffscreen -or
     !$cell.Current.IsEnabled -or $cell.Current.IsPassword) { exit 13 }
-$item = $cell.GetCurrentPattern([Windows.Automation.GridItemPattern]::Pattern).Current
+$itemPattern = $null
+if (!$cell.TryGetCurrentPattern([Windows.Automation.GridItemPattern]::Pattern, [ref]$itemPattern)) { exit 17 }
+$item = $itemPattern.Current
 if ($item.Row -ne 1 -or $item.Column -ne 1 -or $item.RowSpan -ne 1 -or $item.ColumnSpan -ne 1 -or
     ![Windows.Automation.Automation]::Compare($sheet, $item.ContainingGrid)) { exit 13 }
 $value = $null
-if (!$cell.TryGetCurrentPattern([Windows.Automation.ValuePattern]::Pattern, [ref]$value) -or
-    $value.Current.Value -cne '42') { exit 13 }
-function Bounds($node) {
-    $r = $node.Current.BoundingRectangle
-    @([int]$r.X,[int]$r.Y,[int]$r.Width,[int]$r.Height)
-}
+if (!$cell.TryGetCurrentPattern([Windows.Automation.ValuePattern]::Pattern, [ref]$value)) { exit 16 }
+if ($value.Current.Value -cne '42') { exit 13 }
 @{window=@(Bounds $root); grid=@(Bounds $sheet); cell=@(Bounds $cell);
   gridId=@($sheet.GetRuntimeId()); cellId=@($cell.GetRuntimeId())} | ConvertTo-Json -Compress
 }
-Read-Cell
-Start-Sleep -Milliseconds 350
-Read-Cell
+try {
+    Read-Cell
+    Start-Sleep -Milliseconds 350
+    Read-Cell
+} catch { exit 18 }
 """
 
 
@@ -116,25 +142,35 @@ def evidence(target, frame, record):
     return CellEvidence(target, display_geometry(frame), grid, cell, grid_id, cell_id)
 
 
-def read_cell_pair(target, frame):
+def read_cell_pair(target, frame, *, calc_bridge=False):
     hwnd, pid, _ = target
     if any(type(value) is not int or value <= 0 for value in (hwnd, pid)):
         raise GridError(CHANGED)
-    script = f'$window={hwnd}; $owner={pid};\n' + QUERY
+    script = f'$window={hwnd}; $owner={pid};\n'
+    if calc_bridge:
+        from .guest_calc_access import BRIDGE
+        script += '$allowCalcBridge=$true;\n' + BRIDGE
+    script += QUERY
     try:
         result = subprocess.run(
             [r'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe',
              '-NoProfile', '-NonInteractive', '-Command', script],
             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-            creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0), timeout=12)
-        if result.returncode or len(result.stdout) > 4096:
-            raise GridError({11: CHANGED, 12: AMBIGUOUS, 13: WRONG_CELL}.get(result.returncode, UNAVAILABLE))
+            creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0), timeout=QUERY_SECONDS)
+        if result.returncode:
+            raise GridError(EXIT_ERRORS.get(result.returncode, UNAVAILABLE))
+        if len(result.stdout) > 4096:
+            raise GridError(INVALID_REPLY)
         lines = result.stdout.splitlines()
         if len(lines) != 2:
-            raise GridError(UNAVAILABLE)
+            raise GridError(INVALID_REPLY)
         return tuple(evidence(target, frame, json.loads(line)) for line in lines)
-    except (ValueError, OSError, subprocess.TimeoutExpired) as exc:
-        raise GridError(UNAVAILABLE) from exc
+    except subprocess.TimeoutExpired:
+        raise GridError(TIMED_OUT) from None
+    except (ValueError, RecursionError):
+        raise GridError(INVALID_REPLY) from None
+    except OSError:
+        raise GridError(UNAVAILABLE) from None
 
 
 def preview_cell(before, after):

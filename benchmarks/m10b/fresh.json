@@ -1,0 +1,12 @@
+{
+  "licensing": "A school billing import leaves orphan license allocations after campus renumbering. Its vendor also resends a duplicate charge after network recovery, sometimes with a changed seat count. Which controls protect both boundaries?",
+  "fiscal": "A finance report joins many independent chargebacks and installments, creating fanout. Several regional writers also starve behind the same batch thread. Preserve totals and fair admission without moving off SQLite.",
+  "retirement": "A pharmacy regulator requires a read-only view per clinic. Operations must also revert a newly committed index and its schema version without disturbing yesterday's stock receipts.",
+  "conversion": "A booking service must backfill a tax denomination during live intake. Guests see inconsistent pages of a single itinerary when an agent adjusts the itinerary between page requests. Keep legacy writes and a stable itinerary.",
+  "quarantine": "A corrupt page made the event file unreliable. A separate uncommitted import on the replacement staging system includes suspect transactions. Cancel that batch and recover a clean base without trusting the original.",
+  "inventory": "The warehouse scanner sees SQLITE_BUSY_SNAPSHOT while adjusting stock based on earlier reads. Independently, its per-bin value summary spends almost all I/O on table lookups after reading the item index. Address both causes.",
+  "archive": "Audit needs balances through sequence 735 only, even though 736 was acknowledged. The archive query also double-counts fees on shipments having both multiple taxes and multiple handling lines. Preserve the live ledger.",
+  "closing": "The replacement schema must reject explicit nulls while old writers omit the classification field. Earlier scans exposed a cross-tenant reference where unrelated clubs share member numbers. Enforce both constraints.",
+  "outage": "One operator monopolizes the local writer lock while the other terminals queue. A lost response after a committed ticket purchase led to reissuing the same purchase. Avoid both failures under contention.",
+  "scheduler": "A privileged scheduler incorrectly trusts a caller who can spoof account identity. Another job aborts on a stale snapshot after reading a credit and attempting to change it in a later step. Address both without widening privileges."
+}

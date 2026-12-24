@@ -1,0 +1,94 @@
+{
+  "licensing": [
+    {
+      "problem": "For a parking operator, a permit must point to a vehicle registered under that operator. Other operators can assign the same vehicle number.",
+      "link": [
+        "permits.vehicle",
+        "vehicles.number",
+        "operator_id"
+      ]
+    },
+    {
+      "problem": "A payment gateway delivery can arrive repeatedly. Keep one outcome per token and detect changes to its payload."
+    }
+  ],
+  "fiscal": [
+    {
+      "problem": "Our report joins order lines with receipts. When there are three receipts each line contributes three times. Correct the aggregation."
+    },
+    {
+      "problem": "Our single desktop process has several competing writers. One writer keeps reacquiring the lock and starving its peers. How can waiting turns be fair?"
+    }
+  ],
+  "retirement": [
+    {
+      "problem": "A junior auditor must have read-only access to one region's transactions, regardless of what region is passed from the interface."
+    },
+    {
+      "problem": "Yesterday's committed index deployment increased write cost. Revert the index and its accompanying version bump together."
+    }
+  ],
+  "conversion": [
+    {
+      "problem": "Our first attempt to populate USD for old records stopped halfway through. Continue without breaking terminals that omit currency.",
+      "missing_usd": 250
+    },
+    {
+      "problem": "A printable statement reads several pages while other users commit payments. All pages should reflect one stable database view."
+    }
+  ],
+  "quarantine": [
+    {
+      "problem": "Abort a running bulk write before commit and make sure no rows survive from it."
+    },
+    {
+      "problem": "On discovering pages in the main database are corrupt, reconstruct a separate clean copy from the verified backup."
+    }
+  ],
+  "inventory": [
+    {
+      "problem": "How should the application recover from SQLITE_BUSY_SNAPSHOT between reading a quote and trying to write the new price?"
+    },
+    {
+      "problem": "The payment summary groups by order within a tenant. The query plan uses the right index for filtering but still reads each table row to get cents. Reduce this extra work."
+    }
+  ],
+  "archive": [
+    {
+      "problem": "The last nightly image is already restored. Bring it forward by applying the transaction journal through receipt 1209, excluding 1210 and later."
+    },
+    {
+      "problem": "The commission and refund tables each contain several entries per sale. Joining both to sales causes too many combinations and inflates totals."
+    }
+  ],
+  "closing": [
+    {
+      "problem": "Existing payments now all carry USD. Finish the transition so that omitting currency is allowed but an explicit NULL is rejected.",
+      "missing_usd": 0
+    },
+    {
+      "problem": "The same driver ID can appear in several fleets. Make the database ensure deliveries only point to drivers within the matching fleet.",
+      "link": [
+        "deliveries.driver_id",
+        "drivers.id",
+        "fleet_id"
+      ]
+    }
+  ],
+  "outage": [
+    {
+      "problem": "Local worker threads take unfair turns committing changes. Prevent a recently served writer from overtaking earlier waiters."
+    },
+    {
+      "problem": "A receipt request timed out after commit. When resubmitted with the original request key it should return exactly the previous result, without another charge."
+    }
+  ],
+  "scheduler": [
+    {
+      "problem": "The back end trusts a user-supplied company number. A malicious change to that field reveals another company's records. How should access be limited?"
+    },
+    {
+      "problem": "A pending update fails because its original read snapshot was superseded by another writer. How can we recalculate from current data?"
+    }
+  ]
+}

@@ -40,3 +40,11 @@ Automated tests vary reported DPI from 96 to 120, 144 and 192. On a single Windo
 ## 24 December 2026 - Preview boundaries
 
 Say "Preview plan, scroll down then scroll up" to draft a sequence, edit it and use Preview steps. Each simulation requires confirmation. Skipped captures invalidate pending plans even if the view later looks identical. The latest frame replaces older pending frames. Title-bar menu descendants are excluded from UIA proposals. A page-forward request requires a unique Next page button. Forwarding messages remains excluded.
+
+## 24 December - Calc B2 diagnostics
+
+The original guest check reached the correct Calc workbook and simulated scrolling. Cell identity remained unverified after the generic provider failure. The bounded UI Automation query now distinguishes timeout (30 seconds), missing grid, ambiguous grid, scan limit, missing value or item patterns, changed identity and malformed responses. No raw cell text is exported. The Windows WPF test rejects zero or two grids, a value other than 42 and stale geometry. It is a fixture, not live Calc evidence.
+
+## Calc legacy accessibility check, 24 December
+
+The second live run reported no UI Automation grid and reset safely. For that result only, the guest Calc probe can use a read-only MSAA and IAccessible2 table query scoped to the test window. The interface must return the same visible cell at row 1, column 1 (zero-based), named B2, with value 42. A timeout, provider ambiguity or mismatch blocks the preview. The host HUD remains simulation-only. See the [LibreOffice Windows bridge](https://docs.libreoffice.org/winaccessibility.html), [table interface](https://github.com/LinuxA11y/IAccessible2/blob/master/api/AccessibleTable2.idl) and [text interface](https://github.com/LinuxA11y/IAccessible2/blob/master/api/AccessibleText.idl).

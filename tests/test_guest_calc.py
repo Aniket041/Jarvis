@@ -57,12 +57,12 @@ class CalcTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder, patch.object(calc, 'verify'), \
                 patch.object(calc.subprocess, 'Popen') as launch, redirect_stdout(io.StringIO()) as log:
             process = launch.return_value
-            process.wait.side_effect = [calc.subprocess.TimeoutExpired('installer', 300), 1]
+            process.wait.side_effect = [calc.subprocess.TimeoutExpired('installer', calc.EXTRACT_SECONDS), 1]
             with self.assertRaises(calc.subprocess.TimeoutExpired):
                 calc.prepare(Path(folder))
             self.assertEqual(log.getvalue().splitlines(), [calc.EXTRACTING, calc.STARTED, calc.TIMEOUT])
             process.kill.assert_called_once()
-            self.assertEqual([c.kwargs['timeout'] for c in process.wait.call_args_list], [300, 5])
+            self.assertEqual([c.kwargs['timeout'] for c in process.wait.call_args_list], [480, 5])
             for channel in ('stdin', 'stdout', 'stderr'):
                 self.assertEqual(launch.call_args.kwargs[channel], calc.subprocess.DEVNULL)
 
@@ -88,14 +88,15 @@ class CalcTests(unittest.TestCase):
     def test_host_deadline_only_applies_during_extraction(self):
         notify = Mock()
         watch = monitor.runner.CalcWatch(notify)
-        with patch.object(monitor.runner.time, 'monotonic', side_effect=[100, 130, 409, 410]):
+        with patch.object(monitor.runner.time, 'monotonic', side_effect=[100, 130, 410, 589, 590]):
             self.assertFalse(watch.expired(b''))
             watch.checkpoint(calc.EXTRACTING)
             self.assertFalse(watch.expired(b''))
             notify.assert_called_once()
             self.assertFalse(watch.expired(b''))
+            self.assertFalse(watch.expired(b''))
             self.assertTrue(watch.expired(b''))
-            self.assertIn('310 seconds', watch.failure)
+            self.assertIn('490 seconds', watch.failure)
         watch = monitor.runner.CalcWatch(notify)
         watch.checkpoint(calc.EXTRACTING)
         watch.checkpoint(calc.EXTRACTED)
@@ -252,7 +253,7 @@ class CalcTests(unittest.TestCase):
 
     def test_disposable_preview_rejects_movement_and_changed_file(self):
         ET.fromstring(calc.WORKBOOK)
-        for case in ['unchanged', 'moved', 'modified']:
+        for case in ['unchanged', 'moved', 'modified', 'after_move', 'rescaled', 'replaced', 'closed']:
             with self.subTest(case=case), tempfile.TemporaryDirectory() as folder, \
                     patch.object(calc.tempfile, 'mkdtemp', return_value=folder), \
                     patch.object(calc.subprocess, 'Popen') as launch, \
@@ -262,10 +263,20 @@ class CalcTests(unittest.TestCase):
                 def observation(marker, diagnose, *, calc):
                     self.assertTrue(calc)
                     x = 20 if case == 'moved' and observe.call_count > 1 else 0
-                    if case == 'modified' and observe.call_count == 3:
-                        (Path(folder) / (marker + '.fods')).write_bytes(b'changed')
-                    frame = SimpleNamespace(width=800, height=600, origin=(x, 0), dpi=96, captured_at=time.time())
-                    return (1, 2, marker), SimpleNamespace(frame=frame, elements=ElementTable('guest', 1, 800, 600, {}))
+                    dpi, pid = 96, 2
+                    if observe.call_count == 3:
+                        if case == 'modified':
+                            (Path(folder) / (marker + '.fods')).write_bytes(b'changed')
+                        if case == 'closed':
+                            return None
+                        if case == 'after_move':
+                            x = 20
+                        if case == 'rescaled':
+                            dpi = 120
+                        if case == 'replaced':
+                            pid = 3
+                    frame = SimpleNamespace(width=800, height=600, origin=(x, 0), dpi=dpi, captured_at=time.time())
+                    return (1, pid, marker), SimpleNamespace(frame=frame, elements=ElementTable('guest', 1, 800, 600, {}))
                 observe.side_effect = observation
                 if case == 'unchanged':
                     calc.check(Path(folder))

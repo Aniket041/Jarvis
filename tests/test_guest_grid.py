@@ -52,10 +52,32 @@ class GridTests(TestCase):
         a, b = grid.read_cell_pair(self.target, self.frame)
         self.assertEqual(a, b)
         self.assertNotIn(self.target[2], run.call_args.args[0][-1])
-        self.assertEqual(run.call_args.kwargs['timeout'], 12)
-        run.side_effect = subprocess.TimeoutExpired('powershell', 12)
-        with self.assertRaises(grid.GridError):
+        self.assertEqual(run.call_args.kwargs['timeout'], grid.QUERY_SECONDS)
+        run.side_effect = subprocess.TimeoutExpired('powershell', grid.QUERY_SECONDS)
+        with self.assertRaisesRegex(grid.GridError, grid.TIMED_OUT):
             grid.read_cell_pair(self.target, self.frame)
+
+    @patch('jarvis.guest_grid.subprocess.run')
+    def test_only_known_failure_labels_reach_monitor(self, run):
+        for code, expected in {**grid.EXIT_ERRORS, 99: grid.UNAVAILABLE, 0: grid.INVALID_REPLY}.items():
+            run.return_value = SimpleNamespace(returncode=code, stdout=b'private text')
+            with self.assertRaises(grid.GridError) as raised:
+                grid.read_cell_pair(self.target, self.frame)
+            self.assertEqual(str(raised.exception), expected)
+            self.assertIn(expected, grid.FAILURES)
+
+    @patch('jarvis.guest_grid.subprocess.run')
+    def test_calc_bridge_is_explicit_and_does_not_receive_document_names(self, run):
+        line = json.dumps(self.row).encode() + b'\n'
+        run.return_value = SimpleNamespace(returncode=0, stdout=line*2)
+        grid.read_cell_pair(self.target, self.frame)
+        self.assertNotIn('AccessibleObjectFromWindow', run.call_args.args[0][-1])
+        grid.read_cell_pair(self.target, self.frame, calc_bridge=True)
+        script = run.call_args.args[0][-1]
+        self.assertIn('AccessibleObjectFromWindow', script)
+        self.assertNotIn(self.target[2], script)
+        self.assertIn('CellAt(1,1)', script)
+        self.assertLess(len(script), 30000)
 
     @patch('jarvis.guest_grid.subprocess.run')
     def test_non_numeric_handles_refused(self, run):

@@ -1,0 +1,44 @@
+{
+  "lab": [
+    false,
+    true,
+    false
+  ],
+  "concert": [
+    false,
+    false,
+    true
+  ],
+  "locker": [
+    true,
+    false,
+    false
+  ],
+  "residency": [
+    true,
+    true,
+    false
+  ],
+  "pipes": [
+    false,
+    true,
+    true
+  ],
+  "specs": [
+    true,
+    true,
+    true
+  ],
+  "seals": [
+    false,
+    false,
+    false
+  ],
+  "permit": [
+    true,
+    false,
+    true
+  ],
+  "unsettled": null,
+  "mixed": null
+}

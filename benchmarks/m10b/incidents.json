@@ -1,0 +1,12 @@
+{
+  "acquisition": "Two merged storefronts reuse invoice numbers. A support reader can spoof a shop in JSON, and a malformed import attaches a receipt to an invoice found only in the other shop. Prevent both independently.",
+  "settlement": "Offline tills resend settled receipts after a lost acknowledgement. Some retries reuse a token with a different amount. A new auditor role must see only its assigned outlet and never post money. Choose both protections.",
+  "statement": "A quarterly statement computes a header then a detail page while new sales commit. The header also multiplies refunds when an invoice has several shipments and several refunds. Address both defects.",
+  "repricing": "A deferred reader calculates a price, another writer commits, then upgrading the old transaction to write fails with BUSY_SNAPSHOT. Client retries can also duplicate an already accepted adjustment after disconnect. Address both.",
+  "fairness": "One local dispatcher has four writer threads. One repeatedly reacquires the lock ahead of waiting peers. Separately hot-shop per-order sums repeatedly fetch amounts from table pages after index lookup. Optimize both.",
+  "rollout": "Old clients omit a new mandatory denomination. Thousands of legacy rows require a restartable online conversion. Once caught up, enforce non-null even for explicit nulls while still accepting old named inserts. Choose both phases.",
+  "corruption": "A damaged primary has a verified midnight image and independent contiguous committed receipts. A bad release began at receipt 418. Reconstruct the state immediately before that release without modifying the damaged original.",
+  "withdrawal": "An operator cancels an unfinished bulk import. An earlier independently committed index release also regressed throughput and its version must be downgraded. Keep every legitimate payment. Address both transaction boundaries.",
+  "rebate": "Identical order numbers occur across franchises. Imported rebate lines must never link to another franchise's parent, and the report multiplies multiple rebate lines by multiple tax lines. Correct both the schema and query.",
+  "closing": "Month-end needs several consistent queries while sales continue. The report filters a single store and groups by order summing cents, but visits the heap for every amount. Keep the view stable and remove table lookups."
+}

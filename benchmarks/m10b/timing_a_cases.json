@@ -1,0 +1,82 @@
+{
+  "lab": {
+    "link": [
+      "analyses.rack,vial",
+      "specimens.shelf,number",
+      "hospital"
+    ],
+    "brief": "Every analysis is associated with a specimen. Different analyses may use the same specimen. A reference to an absent specimen must fail at insertion."
+  },
+  "concert": {
+    "link": [
+      "tickets.sector,rownum,seat",
+      "seats.block,rownum,num",
+      "venue"
+    ],
+    "brief": "Each ticket claims one seat and two tickets cannot claim the same seat. The ticket feed may arrive first and all assigned seats must exist by commit."
+  },
+  "locker": {
+    "link": [
+      "compartments.bank,tag",
+      "tags.zone,id",
+      "station"
+    ],
+    "brief": "A compartment may remain unassigned. A tag is exclusive to one compartment. An assigned tag must already exist."
+  },
+  "residency": {
+    "link": [
+      "students.hall,room",
+      "rooms.hall,number",
+      "campus"
+    ],
+    "brief": "A student can have no room. Many students can share a room. When assigned, the room must exist before the student is inserted."
+  },
+  "pipes": {
+    "link": [
+      "meters.segment",
+      "pipes.id",
+      "utility"
+    ],
+    "brief": "Every meter needs a pipe. Many meters monitor one pipe. The pipe can be added later in the same transaction."
+  },
+  "specs": {
+    "link": [
+      "runs.tool,rev",
+      "revisions.asset,version",
+      "factory"
+    ],
+    "brief": "A run may have no revision recorded. Several runs may use the same revision. If supplied, resolve it by transaction commit."
+  },
+  "seals": {
+    "link": [
+      "crates.seal",
+      "seals.number",
+      "warehouse"
+    ],
+    "brief": "Every crate must carry a seal. Each seal belongs to at most one crate. Check immediately when inserting the crate."
+  },
+  "permit": {
+    "link": [
+      "vehicles.zone,code",
+      "permits.region,number",
+      "council"
+    ],
+    "brief": "A vehicle may have no assigned permit. A given permit can serve only one vehicle. Permit records may be supplied later within the same transaction."
+  },
+  "unsettled": {
+    "link": [
+      "chapters.book",
+      "books.id",
+      "publisher"
+    ],
+    "brief": "Every chapter belongs to a book and several chapters share one book. The editor has not decided when a missing book should fail."
+  },
+  "mixed": {
+    "link": [
+      "picks.sku",
+      "goods.id",
+      "shop"
+    ],
+    "brief": "Every pick needs an item and many picks can reference one item. Reject missing targets immediately but also allow the target to arrive by commit."
+  }
+}

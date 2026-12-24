@@ -2,11 +2,18 @@
 
 ## 2026-12-24 active tasks
 
+- [x] Implement 12B-E project recall, permission controls, background job queue and resource routes. Real local recall and desktop integration passed.
+- [x] 12B-E migration and acceptance checks finished. Compilation, 601 tests, live local recall and desktop workflow passed. See REVIEWS.md for limits.
+
+- [x] 12A persistent workspace, local project folders, explicit requirements and notes, task progress and restart recovery. All 584 tests and the Tk check passed.
+
 - [x] Verify exact page navigation, both 47-case written planner runs, HUD routes, sequence and voice draft. Compilation and 566 tests passed.
 - [x] Verify the ten-minute monitor expiry and sustained capture backlog.
 - [x] Recheck Chrome three times, UIA identity stability, document fixtures, and the spoken English plan draft.
 - [ ] Improve localized speech recognition and retest Hindi, Marathi and mixed speech independently of typed planning.
-- [ ] With 4608 MB available and local approval, check 11B B2 and reset, then run the guest selection and 11C sales checks separately.
+- [x] Confirm guest Calc opens and scroll preview passes. Generic B2 provider failure reset safely. Improve query diagnostics and test missing/ambiguous grids.
+- [x] Confirm missing UIA grid in guest. Add read-only IA2 check, temporary idle-sleep protection and bounded 480/490-second extraction. Compilation and 605 tests passed.
+- [ ] Testing paused by owner. RAM recovered. On request, recheck 11B Calc B2. The live accessibility fallback has not reached the workbook yet. Verify reset, then run guest selection and 11C sales checks separately.
 
 ## 2026-12-23 active tasks
 
@@ -50,7 +57,9 @@
 - [x] Build read-only B2 UI Automation check and reject movement and incorrect values in disposable WPF grids at three layout scales.
 - [ ] Run updated Calc cell check at guest display scales in a newly opened monitor. Keep live input disabled.
 - [x] Add strict JSON source, metadata and starter API checks for isolated retired exercises.
-- [ ] Verify generated behavior under faults and recovery before freezing another fresh 10A suite.
+- [x] Compare 3B, 4B and 7B structured responses on retired checkpoint, publish and plugins. All three scored 0/3.
+- [x] Index public validation, effect and rollback requirements and repeat retired 3B trial. All three failed functional assertions.
+- [ ] Establish reliable one-pass behavior with a stronger local coding candidate before qualifying on unseen tasks.
 
 ## 2026-12-17 carry-forward
 
@@ -306,7 +315,10 @@ Read README then PROGRESS before work. Update evidence and handoff before stoppi
 - [ ] Define evaluated domains, workload budgets and internal review criteria before implementation.
 - [ ] Evaluate model/toolchain upgrades against expert tasks; current local model is not assumed qualified.
 - [ ]10A: cross-service coding, concurrency debugging, profiling, comprehensive testing and interrupted-execution recovery; reviewed portfolio.
-- [ ]10B: multi-tenant schema, transaction/isolation/load testing, online migrations and verified recovery; reviewed portfolio.
+- [x] 10B SQLite portfolio, scoped transactions, reporting, contention, migration and verified recovery. See [review](benchmarks/m10b/REVIEW.md).
+- [x] 10B tenant relationship checks and disposable migration rehearsal. [Verified selection](benchmarks/m10b/GUARDED.md) reached 10/10 twice on known contracts with new wording.
+- [x] 10B explicit relationship templates, 24 policy combinations and two new [unsupported-design trials](benchmarks/m10b/RELATIONSHIPS.md).
+- [x] 10B local database track signed off for scoped designs. [Timing and refusal checks](benchmarks/m10b/TIMING.md) passed 40/40 with verification. [PostgreSQL permissions and restore](benchmarks/m10b/SERVER.md) passed three disposable runs.
 - [ ]10C: scoped web/API/infrastructure/code security labs, validated findings, remediation/retest and internal review; meet recall/precision gates.
 - [ ] At least30 held-out expert tasks,10 per track; at least90% full passes per track across two runs, with failures/interventions disclosed.
 - [ ] Pass all mandatory integrity/authorization/cancellation/recovery checks and resolve reviewed critical/high findings.

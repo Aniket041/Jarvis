@@ -1,0 +1,42 @@
+{
+ "acquisition": [
+  "scope",
+  "references"
+ ],
+ "settlement": [
+  "replay",
+  "scope"
+ ],
+ "statement": [
+  "snapshot",
+  "aggregate"
+ ],
+ "repricing": [
+  "restart",
+  "replay"
+ ],
+ "fairness": [
+  "fifo",
+  "cover"
+ ],
+ "rollout": [
+  "expand",
+  "contract"
+ ],
+ "corruption": [
+  "restore",
+  "journal"
+ ],
+ "withdrawal": [
+  "abort",
+  "reverse"
+ ],
+ "rebate": [
+  "references",
+  "aggregate"
+ ],
+ "closing": [
+  "snapshot",
+  "cover"
+ ]
+}

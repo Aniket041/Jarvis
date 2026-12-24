@@ -1,0 +1,82 @@
+{
+  "mosaic": {
+    "link": [
+      "tiles.gallery,wall,slot",
+      "positions.gallery,wall,slot",
+      "museum"
+    ],
+    "brief": "Every installed tile occupies exactly one numbered position. Two installed tiles must never occupy the same position. Reject a missing position during insertion."
+  },
+  "relay": {
+    "link": [
+      "packets.station,channel",
+      "sources.station,port",
+      "network"
+    ],
+    "brief": "A packet may arrive without source information. Thousands of packets can report the same source. If supplied, the source must exist when the packet is inserted."
+  },
+  "parcel": {
+    "link": [
+      "labels.area,route",
+      "routes.zone,number",
+      "carrier"
+    ],
+    "brief": "Every label must reference a route. A route may serve any number of labels. An import can insert the labels first and create the route later before the transaction commits."
+  },
+  "clinic": {
+    "link": [
+      "lockers.campus,wing,code",
+      "badges.site,block,number",
+      "clinic"
+    ],
+    "brief": "An empty locker can have no badge. No two lockers can use one badge. Badge import is allowed to finish after locker insertion within the same transaction."
+  },
+  "studio": {
+    "link": [
+      "takes.booth,session",
+      "sessions.room,id",
+      "studio"
+    ],
+    "brief": "Every take is part of a session. Hundreds of takes may belong to that session. A take with a missing session must fail at the insert statement itself."
+  },
+  "harbor": {
+    "link": [
+      "boats.basin,berth",
+      "moorings.area,number",
+      "harbor"
+    ],
+    "brief": "Boats need not have assigned moorings. A mooring cannot be assigned to two boats. If assigned, reject unknown moorings at insertion time."
+  },
+  "seedbank": {
+    "link": [
+      "samples.crop,batch,jar",
+      "containers.species,lot,number",
+      "vault"
+    ],
+    "brief": "A sample always occupies a container. Each container can hold at most one sample. The sample import goes first and creates its container later in the same transaction."
+  },
+  "orchestra": {
+    "link": [
+      "scores.hall,concert",
+      "concerts.venue,id",
+      "ensemble"
+    ],
+    "brief": "A score can be filed without a concert. Multiple scores may point to the same concert. Let the concert be created after its scores, but reject unresolved links at commit."
+  },
+  "routing": {
+    "link": [
+      "routes.next",
+      "routes.id",
+      "division"
+    ],
+    "brief": "Each route may have a successor in the very same routes table. Multiple routes may converge. Validate at insertion."
+  },
+  "archives": {
+    "link": [
+      "scans.box,folder",
+      "folders.box,id",
+      "archive"
+    ],
+    "brief": "Each scan belongs to one folder. Many scans can share a folder and references are checked immediately. Deleting the folder must automatically delete all its scans."
+  }
+}

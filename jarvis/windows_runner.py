@@ -190,8 +190,8 @@ class CalcWatch:
             if error.encode() in lines:
                 self.failure = error
                 return True
-        if elapsed >= guest_calc.EXTRACT_SECONDS + 10:
-            self.failure = 'Host stopped Calc preparation after 310 seconds'
+        if elapsed >= guest_calc.HOST_EXTRACT_SECONDS:
+            self.failure = f'Host stopped Calc preparation after {guest_calc.HOST_EXTRACT_SECONDS} seconds'
             return True
         if elapsed >= self.next_update:
             self.notify(f'Waiting for Calc extraction ({elapsed} seconds elapsed)')
@@ -213,7 +213,10 @@ def run_script(source, *, cancel, password, preflight=None, progress=lambda stag
     if calc:
         if not desktop_wait or not preflight:
             raise ValueError('Calc requires monitored desktop approval.')
-        guest_seconds += 360
+        from . import guest_calc
+        # Budget separately for media verification, MSI extraction, interactive
+        # launch and desktop work. A slow installer cannot consume the last two.
+        guest_seconds = 90 + guest_calc.HOST_EXTRACT_SECONDS + 90 + 120 + 10
     def notify(stage):
         try:
             progress(stage)

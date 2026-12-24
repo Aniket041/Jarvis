@@ -193,6 +193,9 @@ class HandsFreeLoop:
                 self.emit('request', request)
                 self.emit('status', 'Processing - microphone off')
                 try:
+                    if request.lstrip().casefold().startswith('/project'):
+                        self.emit('notice', 'Use text mode for project slash commands.')
+                        continue
                     answer = self.lifecycle.handle(request)
                     if answer is not None:
                         self.session.clear_task_context()

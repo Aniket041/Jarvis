@@ -1,0 +1,92 @@
+{
+  "licensing": [
+    {
+      "problem": "A rental line must belong to a rental in the very same depot. Rental numbers are unique only within a depot.",
+      "link": [
+        "lines.rental_no",
+        "rentals.number",
+        "depot_id"
+      ]
+    },
+    {
+      "problem": "On a transport timeout clients resend the reservation fee under the original token. Keep the original receipt and refuse altered amounts."
+    }
+  ],
+  "fiscal": [
+    {
+      "problem": "Invoice taxes and discounts both have many entries. Joining them first double counts each amount in the invoice summary."
+    },
+    {
+      "problem": "One of the import threads hogs the SQLite writer slot while earlier arrivals are still waiting. Ensure fair scheduling."
+    }
+  ],
+  "retirement": [
+    {
+      "problem": "An analyst may read stock reports from the assigned warehouse only. The API must reject changes and requests to switch warehouses."
+    },
+    {
+      "problem": "A recently committed performance index slowed every write. Remove it while also returning the schema version to the previous release."
+    }
+  ],
+  "conversion": [
+    {
+      "problem": "Roll out a new denomination while older clients still write. Populate old rows in restartable batches before requiring the column."
+    },
+    {
+      "problem": "The detail and summary SELECTs run one after the other. Make them see identical committed data even as new transactions arrive."
+    }
+  ],
+  "quarantine": [
+    {
+      "problem": "A supervisor cancelled an uncommitted import mid-batch. Discard all changes from that transaction."
+    },
+    {
+      "problem": "The original file has failed its integrity check. Recover from the last verified backup without overwriting the broken file."
+    }
+  ],
+  "inventory": [
+    {
+      "problem": "SQLite reports SQLITE_BUSY_SNAPSHOT when updating an inventory decision based on a superseded read. What should be retried?"
+    },
+    {
+      "problem": "A per-tenant order total query still fetches each amount from the underlying table after finding the order in the index. Avoid those extra visits."
+    }
+  ],
+  "archive": [
+    {
+      "problem": "Given a restored base file, replay an external list of acknowledged operations in order, stopping at transaction 911."
+    },
+    {
+      "problem": "In the financial dashboard, multiple payments per invoice get multiplied by the number of item rows. How should we compute the two sums?"
+    }
+  ],
+  "closing": [
+    {
+      "problem": "The backfill is complete. A client omitting the new column must get a default, but a client specifying NULL must get an error."
+    },
+    {
+      "problem": "The server must prevent a shipment pointing at a recipient in a different store. Recipient codes can repeat in different stores.",
+      "link": [
+        "shipments.recipient_code",
+        "recipients.code",
+        "store_id"
+      ]
+    }
+  ],
+  "outage": [
+    {
+      "problem": "Writers enter a single local queue but a worker constantly skips ahead of others. Ensure that the oldest waiting writer goes next."
+    },
+    {
+      "problem": "Protect us against double billing when an identical charge request arrives twice after a lost response. The request ID is scoped by tenant."
+    }
+  ],
+  "scheduler": [
+    {
+      "problem": "A report viewer can read someone else's data by changing a client-provided organization parameter. Prevent this at the API boundary."
+    },
+    {
+      "problem": "Another writer committed between a read and an attempted write. Our read transaction is stale and cannot be upgraded. Recompute the decision safely."
+    }
+  ]
+}

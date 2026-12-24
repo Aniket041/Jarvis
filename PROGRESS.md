@@ -1,8 +1,8 @@
 # Progress log
 
-## Current handoff - updated 2026-12-24
+## Current handoff - updated 2026-12-25
 
-2026-12-24. 10A 75/100. 11B and 11C open. Milestone 10A prioritized. Audited the frozen 0/10 and 0/10 attempts. Added jarvis/engineering_response.py, scripts/check_structured_10a.py and tests/test_engineering_response.py. Five unit tests and isolated print smoke passed. Both retired 3B responses passed format validation but failed functional checks. Qwen3 comparison started. Resume by inspecting .cache/m10/structured-10a-8ecbccb685684c8c9a7cb7a149b288af before any more trials. No fresh qualification tasks used.
+2026-12-25. 10B accepted at evaluated scope. SQLite preview and PostgreSQL authorization/recovery verified. See benchmarks/m10b/TIMING.md and SERVER.md. Compilation and 639 tests passed. 10A remains 75/100. 11B testing stays paused by owner and 11C remains open. Next, review the 10C defensive assessment scope and existing fixtures before any changes. No unrestricted database deployment or independent model certification. Repository checkpoint prepared for origin/main.
 
 ## Previous handoff - 2026-12-17
 
@@ -1876,3 +1876,67 @@ Updated jarvis/screen_sequence.py and tests/test_screen_sequence.py to resolve e
 ## 2026-12-24 - Structured coding trial
 
 Milestone 10A prioritized. Audited the frozen 0/10 and 0/10 attempts. Added jarvis/engineering_response.py, scripts/check_structured_10a.py and tests/test_engineering_response.py. Five unit tests and isolated print smoke passed. Both retired 3B responses passed format validation but failed functional checks. Qwen3 comparison started. Resume by inspecting .cache/m10/structured-10a-8ecbccb685684c8c9a7cb7a149b288af before any more trials. No fresh qualification tasks used.
+
+## 2026-12-24 - Local engineering comparison
+
+10A remains the priority. Added jarvis/engineering_response.py, scripts/check_structured_10a.py and tests/test_engineering_response.py. Compilation and 573 tests passed, including format checks for all ten reference controls. Audited 20 frozen receipts. In development trials 7/20 generations were rejected and 13/20 failed isolated tests with verified cleanup. Final matched trial was 0/3 per model. See benchmarks/m10/READINESS.md. No score or live coding default changed. Resume with automatic public-contract decomposition into preconditions, effects and recovery on retired tasks, then verify isolated behavior before freezing new tasks. 11B guest tests still pending separately.
+
+## 2026-12-24 - Requirement indexing follow-up
+
+10A priority. Implemented public requirement indexing in jarvis/engineering_response.py and tests/test_engineering_response.py. scripts/check_structured_10a.py tested the updated 3B prompt in .cache/m10/structured-10a-28bca70c8b154f289e00bfdf1f886718. All three compiled, failed assertions and cleaned up. Compilation and 574 tests passed. Including earlier trials, 7 rejected and 16 failed functional checks out of 23 retired attempts. No fresh tasks consumed. Next compare an independently stronger local coding model on the same public tasks before qualifying. Keep the live defaults and frozen 75/100. Separate guest acceptance pending.
+
+## 2026-12-24 - Milestone 12A
+
+12A complete for local workspace management. Added jarvis/workspace.py with SQLite records and per-project folders. Integrated chat.py, __main__.py and desktop.py. Added tests/test_workspace.py and extended scripts/check_report_desktop.py. Abrupt process restart and real Tk acceptance passed, compilation and all 584 tests passed. No live microphone or Windows reboot tested. Explicit resume restores records only. README, ROADMAP, TODO and REVIEWS updated. Outstanding 10A model reliability and 11B/11C guest checks remain independent. Resume workspace development by defining opt-in project retrieval and retention boundaries for 12B before implementation.
+
+## 2026-12-24 - Workspace services integration
+
+12B-E integration implemented. Added project_memory.py, project_jobs.py and resources.py. Workspace and ChatSession now support consent, full-text search, manual job approval and time-limited recall. CLI, voice, sandbox monitor, code provider, desktop check and service tests updated. Verified 12 service tests and Tk flow in a temporary workspace. A second local Ollama session recalled the expected color. Resume by rechecking migration, resource and interruption handling, full test suite and documentation. No change to installed models.
+
+## 2026-12-24 - Workspace 12B through 12E acceptance
+
+12A through 12E accepted for the local workspace scope. Added jarvis/project_memory.py, project_jobs.py, resources.py and tests/test_project_services.py. Updated workspace.py, chat.py, __main__.py, code_provider.py, handsfree.py, voice.py, sandbox_monitor.py and scripts/check_report_desktop.py. Compilation and all 601 tests passed, including 17 service tests. Live Tk and default local Ollama recall passed with temporary projects. Separate coding model routing was tested with mocks only. No model change. Job execution is limited to checklist export and two sample reports while the app runs. See README, ROADMAP and REVIEWS. Next resume 10A with the retired coding comparison when a stronger local candidate is selected. Keep 11B and 11C VM verification separate.
+
+## 2026-12-24 - 11B Calc live attempt and diagnostic revision
+
+Live Calc 26.8.3 run reached guest sign-in, extraction, launcher, unique workbook and scroll preview. Original B2 check returned a generic provider error. Reset confirmed powered off. Updated jarvis/guest_grid.py to distinguish missing grids, pattern errors, timeouts and malformed replies with a 30-second query budget. Updated scripts/check_grid_uia.py, tests/test_guest_grid.py and tests/test_guest_calc.py. Read-only WPF fixture passed at three layout scales at 120 DPI, rejected movement, wrong value, empty and duplicate grids. All 54 guest/monitor tests passed. Updated monitor reopened. Resume with local 11B retry to identify B2 result and verify reset. Notepad selection remains separate.
+
+## 2026-12-24 - 11B no grid and Calc accessibility bridge
+
+The revised live check identified zero visible UI Automation grids after verified workbook and scroll. Reset passed. Added guest_calc_access.py, a read-only MSAA and IA2 fallback gated by the missing grid in guest_calc.py, guest_grid.py and sandbox_monitor.py. Extended scripts/check_grid_uia.py and tests/test_guest_grid.py. The bridge compiled and rejected an empty Windows test window. No positive live B2 claim. Resume by checking the latest monitor log for the new 11B run. Keep 11C and selection separate.
+
+## 2026-12-24 - 11B sleep interruption and installer time budget
+
+Calc UIA had no grid. The first MSAA/IA2 run overlapped a Windows sleep event and timed out. The second reached the 310-second host extraction limit, before the cell probe. Guest reset passed. A further local attempt stopped at low RAM. Added temporary idle sleep protection in sandbox_monitor.py and separate 480/490-second installer limits in guest_calc.py and windows_runner.py. The updated monitor was reloaded. Regression tests for sleep and deadlines passed, compilation and 605 tests passed. Windows denied stopping the lingering powered-off VM process. Verify available memory and power state after Windows releases resources. Resume via local 11B approval for Calc B2, then separate guest Notepad selection. No live bridge or display scaling pass yet.
+
+## 2026-12-24 - Testing paused by owner
+
+11B testing paused by owner. Clone reset and powered off. Windows released the idle VM process and available RAM recovered to 5637 MB. No pending approval or new test. Compilation and 605 tests passed before pause. Calc workbook and scroll passed, UIA exposed no grid. New IA2 fallback and longer extraction window still need live verification. Resume only on request, with fresh local approval for 11B Calc and then the separate Notepad selection check. See prior entries for changed files and limits.
+
+## 2026-12-24 - 10B SQLite portfolio and local evaluation
+
+10B local SQLite engineering portfolio accepted. See benchmarks/m10b/REVIEW.md, DESIGN.md, QUALIFICATION.md, acceptance.py, backfill.py, ledger.py, contracts.py, playbook.py, evaluate.py, triage.py, review.py, JSON receipts and tests/test_database_portfolio.py. Compilation and 613 tests passed, including 13 database checks. All load, migration, recovery and 20 compound checks passed. Advisory rules matched 10/10 twice. Qwen passed 0/10 twice under the original full rubric and 2/10 twice on the new pairs. Keep model qualification open. Next, evaluate improved local selection against unseen paraphrased incidents with independent answer keys and the original rubric. No live database access. 11B testing remains paused by owner with the clone last recorded off. Resume Calc only on explicit request.
+
+## 2026-12-24 - 10B specialist comparison
+
+10B local portfolio accepted, expert qualification still open. benchmarks/m10b/COMPARISON.md, specialist.py, score_specialist.py, decompose.py, synthetic briefs, receipts and tests/test_database_specialist.py added. Both models matched 4/10 twice on paired briefs. On separate inputs 4B matched 8/10 twice with the original key, 9/10 twice after correcting reversed quarantine order. Cross-tenant reference selection failed. No default model change. All 20 disposable contract manifests matched, compilation and 618 tests passed. Next test a schema-aware check for tenant references on fresh blinded briefs with prevalidated ordered keys. 11B remains paused by owner.
+
+## 2026-12-24 - 10B schema verification and migration rehearsal
+
+10B local regression stretch target met. New /db check in jarvis/database_review.py, jarvis/__main__.py and jarvis/desktop.py. See benchmarks/m10b/GUARDED.md, decompose.py, guarded.py, migration_review.py, verify_guarded.py, fixtures and receipts. First structured experiment 9/10 twice. Second experiment 9/10 raw and 10/10 verified twice with explicit relationship and currency state. Both sets used new wording on known compound contracts. Compilation, 627 tests including 27 database tests, and 40 compound manifest replays passed. No production database, model change or VM work. Next evaluate genuinely unseen database tasks with independent keys and unknown-schema abstentions before broader expert qualification. 11B stays paused.
+
+## 2026-12-24 - 10B relationship design and unsupported requests
+
+Added /db design in jarvis/database_review.py and jarvis/relationship_design.py with tests/test_relationship_design.py. See benchmarks/m10b/RELATIONSHIPS.md, relationship_trial.py, verify_relationships.py and two sets of synthetic fixtures and receipts. All 24 explicit policy and key-width combinations passed. Initial Qwen trial 8/10 twice including an unsupported deletion request accepted. Screened second set 10/10 and 9/10 with zero unsupported acceptances. One timing error remains. Keep automatic inference experimental. Compilation and 633 tests passed. Next exercise ambiguous timing and unrecognized policy requests on independent tasks before broadening 10B. 11B remains paused.
+
+## 2026-12-24 - 10B PostgreSQL validation
+
+Downloaded and pinned the official PostgreSQL image in WSL. Added benchmarks/m10b/server.py, server.sh, SERVER.md and server_results.json. Three networkless clusters passed role, isolation, cancellation and restore checks. Worst restore about 531 ms. No test containers left. No VirtualBox activity. Timing tests remained open.
+
+## 2026-12-25 - 10B verified design preview
+
+Added /db suggest in jarvis/database_review.py, relationship_policy.py, __main__.py and desktop.py. Updated relationship_trial.py and verify_relationships.py with timing.py, two fresh fixture sets, receipts and tests/test_database_qualification.py. Five model errors corrected, eight unsupported or ambiguous requests declined. A negation regression was fixed and receipts replayed. Live local preview returned the expected immediate policy. 10B accepted at evaluated scope. SQLite preview and PostgreSQL authorization/recovery verified. See benchmarks/m10b/TIMING.md and SERVER.md. Compilation and 639 tests passed. 10A remains 75/100. 11B testing stays paused by owner and 11C remains open. Next, review the 10C defensive assessment scope and existing fixtures before any changes. No unrestricted database deployment or independent model certification.
+
+## 2026-12-25 - Repository checkpoint
+
+Prepared the 103 staged project files for origin/main, including workspace, database, sandbox and test updates. Staged whitespace check passed. The password-pattern match was a runtime generator in the disposable server fixture. Earlier 639-test run passed. The 10C review remains next and 11B stays paused.

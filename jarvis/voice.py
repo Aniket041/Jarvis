@@ -304,6 +304,9 @@ def run_voice(session, engine=None, device=None, read=input, write=print, record
                 write("Recording stopped. Transcribing...", flush=True)
                 text = engine.transcribe(audio)
                 write(f"You said> {text}")
+                if text.lstrip().casefold().startswith('/project'):
+                    write('Use text mode for project slash commands.')
+                    continue
                 answer = handle_spoken_action(text)
                 if answer is None:
                     write("JARVIS is thinking...", flush=True)

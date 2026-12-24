@@ -1,0 +1,44 @@
+{
+  "stations": [
+    true,
+    true,
+    false
+  ],
+  "studies": [
+    false,
+    false,
+    false
+  ],
+  "cruises": [
+    false,
+    true,
+    true
+  ],
+  "authors": [
+    true,
+    true,
+    true
+  ],
+  "carriages": [
+    true,
+    false,
+    false
+  ],
+  "flights": [
+    false,
+    true,
+    false
+  ],
+  "awards": [
+    false,
+    false,
+    true
+  ],
+  "berths": [
+    true,
+    false,
+    true
+  ],
+  "legacy": null,
+  "split": null
+}

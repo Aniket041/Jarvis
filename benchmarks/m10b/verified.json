@@ -1,0 +1,435 @@
+{
+  "direct": [
+    {
+      "writers": [
+        {
+          "max_lock_ms": 216.26,
+          "total_lock_ms": 223.455,
+          "max_queue_ms": 0.052,
+          "max_transaction_ms": 217.364
+        },
+        {
+          "max_lock_ms": 435.708,
+          "total_lock_ms": 445.585,
+          "max_queue_ms": 0.022,
+          "max_transaction_ms": 436.766
+        },
+        {
+          "max_lock_ms": 8.116,
+          "total_lock_ms": 16.066,
+          "max_queue_ms": 0.051,
+          "max_transaction_ms": 9.188
+        },
+        {
+          "max_lock_ms": 875.307,
+          "total_lock_ms": 882.447,
+          "max_queue_ms": 0.021,
+          "max_transaction_ms": 876.813
+        }
+      ],
+      "tps": 806.3,
+      "p95_ms": 3.423,
+      "max_ms": 876.813,
+      "restore_ms": 32.181,
+      "manifest": [
+        1000,
+        500500,
+        "28f3fa65ae02b6e397371c0bbabcf54c9aa6baecb554e95e42ab1f2872a5e48a"
+      ],
+      "passed": true
+    },
+    {
+      "writers": [
+        {
+          "max_lock_ms": 954.712,
+          "total_lock_ms": 959.521,
+          "max_queue_ms": 0.012,
+          "max_transaction_ms": 956.508
+        },
+        {
+          "max_lock_ms": 426.514,
+          "total_lock_ms": 434.821,
+          "max_queue_ms": 0.037,
+          "max_transaction_ms": 428.782
+        },
+        {
+          "max_lock_ms": 746.148,
+          "total_lock_ms": 751.598,
+          "max_queue_ms": 0.008,
+          "max_transaction_ms": 748.452
+        },
+        {
+          "max_lock_ms": 0.24,
+          "total_lock_ms": 8.458,
+          "max_queue_ms": 0.081,
+          "max_transaction_ms": 8.619
+        }
+      ],
+      "tps": 930.6,
+      "p95_ms": 1.737,
+      "max_ms": 956.508,
+      "restore_ms": 12.494,
+      "manifest": [
+        1000,
+        500500,
+        "28f3fa65ae02b6e397371c0bbabcf54c9aa6baecb554e95e42ab1f2872a5e48a"
+      ],
+      "passed": true
+    },
+    {
+      "writers": [
+        {
+          "max_lock_ms": 298.553,
+          "total_lock_ms": 304.086,
+          "max_queue_ms": 0.01,
+          "max_transaction_ms": 299.638
+        },
+        {
+          "max_lock_ms": 186.903,
+          "total_lock_ms": 190.432,
+          "max_queue_ms": 0.017,
+          "max_transaction_ms": 187.754
+        },
+        {
+          "max_lock_ms": 0.058,
+          "total_lock_ms": 4.773,
+          "max_queue_ms": 0.018,
+          "max_transaction_ms": 14.686
+        },
+        {
+          "max_lock_ms": 523.817,
+          "total_lock_ms": 529.326,
+          "max_queue_ms": 0.1,
+          "max_transaction_ms": 525.131
+        }
+      ],
+      "tps": 1507.53,
+      "p95_ms": 0.919,
+      "max_ms": 525.131,
+      "restore_ms": 14.275,
+      "manifest": [
+        1000,
+        500500,
+        "28f3fa65ae02b6e397371c0bbabcf54c9aa6baecb554e95e42ab1f2872a5e48a"
+      ],
+      "passed": true
+    }
+  ],
+  "fifo": [
+    {
+      "writers": [
+        {
+          "max_lock_ms": 0.352,
+          "total_lock_ms": 20.679,
+          "max_queue_ms": 32.459,
+          "max_transaction_ms": 34.71
+        },
+        {
+          "max_lock_ms": 0.335,
+          "total_lock_ms": 20.966,
+          "max_queue_ms": 22.946,
+          "max_transaction_ms": 32.98
+        },
+        {
+          "max_lock_ms": 0.252,
+          "total_lock_ms": 21.441,
+          "max_queue_ms": 34.535,
+          "max_transaction_ms": 35.237
+        },
+        {
+          "max_lock_ms": 0.379,
+          "total_lock_ms": 21.331,
+          "max_queue_ms": 31.264,
+          "max_transaction_ms": 31.825
+        }
+      ],
+      "tps": 913.14,
+      "p95_ms": 5.68,
+      "max_ms": 35.237,
+      "restore_ms": 22.606,
+      "manifest": [
+        1000,
+        500500,
+        "28f3fa65ae02b6e397371c0bbabcf54c9aa6baecb554e95e42ab1f2872a5e48a"
+      ],
+      "passed": true
+    },
+    {
+      "writers": [
+        {
+          "max_lock_ms": 0.248,
+          "total_lock_ms": 19.779,
+          "max_queue_ms": 6.327,
+          "max_transaction_ms": 8.393
+        },
+        {
+          "max_lock_ms": 0.671,
+          "total_lock_ms": 22.092,
+          "max_queue_ms": 6.214,
+          "max_transaction_ms": 7.209
+        },
+        {
+          "max_lock_ms": 1.157,
+          "total_lock_ms": 20.856,
+          "max_queue_ms": 7.279,
+          "max_transaction_ms": 8.334
+        },
+        {
+          "max_lock_ms": 0.374,
+          "total_lock_ms": 22.469,
+          "max_queue_ms": 7.052,
+          "max_transaction_ms": 8.249
+        }
+      ],
+      "tps": 954.99,
+      "p95_ms": 5.834,
+      "max_ms": 8.393,
+      "restore_ms": 15.337,
+      "manifest": [
+        1000,
+        500500,
+        "28f3fa65ae02b6e397371c0bbabcf54c9aa6baecb554e95e42ab1f2872a5e48a"
+      ],
+      "passed": true
+    },
+    {
+      "writers": [
+        {
+          "max_lock_ms": 0.16,
+          "total_lock_ms": 12.475,
+          "max_queue_ms": 4.317,
+          "max_transaction_ms": 5.484
+        },
+        {
+          "max_lock_ms": 0.193,
+          "total_lock_ms": 13.744,
+          "max_queue_ms": 4.89,
+          "max_transaction_ms": 5.604
+        },
+        {
+          "max_lock_ms": 0.166,
+          "total_lock_ms": 13.201,
+          "max_queue_ms": 3.691,
+          "max_transaction_ms": 5.203
+        },
+        {
+          "max_lock_ms": 0.164,
+          "total_lock_ms": 12.446,
+          "max_queue_ms": 4.667,
+          "max_transaction_ms": 5.62
+        }
+      ],
+      "tps": 1322.68,
+      "p95_ms": 3.944,
+      "max_ms": 5.62,
+      "restore_ms": 13.538,
+      "manifest": [
+        1000,
+        500500,
+        "28f3fa65ae02b6e397371c0bbabcf54c9aa6baecb554e95e42ab1f2872a5e48a"
+      ],
+      "passed": true
+    }
+  ],
+  "migration": [
+    {
+      "interrupted": {
+        "write_ms": 9.034,
+        "verified_ms": 22.064,
+        "rows": 1001,
+        "passed": true
+      },
+      "upgrade": {
+        "write_ms": 13.556,
+        "verified_ms": 28.42,
+        "rows": 1002,
+        "passed": true
+      },
+      "downgrade": {
+        "write_ms": 13.213,
+        "verified_ms": 28.87,
+        "rows": 1003,
+        "passed": true
+      },
+      "passed": true
+    },
+    {
+      "interrupted": {
+        "write_ms": 20.311,
+        "verified_ms": 33.939,
+        "rows": 1001,
+        "passed": true
+      },
+      "upgrade": {
+        "write_ms": 29.374,
+        "verified_ms": 45.186,
+        "rows": 1002,
+        "passed": true
+      },
+      "downgrade": {
+        "write_ms": 21.551,
+        "verified_ms": 39.24,
+        "rows": 1003,
+        "passed": true
+      },
+      "passed": true
+    },
+    {
+      "interrupted": {
+        "write_ms": 23.056,
+        "verified_ms": 38.12,
+        "rows": 1001,
+        "passed": true
+      },
+      "upgrade": {
+        "write_ms": 21.959,
+        "verified_ms": 36.988,
+        "rows": 1002,
+        "passed": true
+      },
+      "downgrade": {
+        "write_ms": 24.932,
+        "verified_ms": 43.977,
+        "rows": 1003,
+        "passed": true
+      },
+      "passed": true
+    }
+  ],
+  "currency": [
+    {
+      "acknowledged": 1002,
+      "resumed": 700,
+      "first_commit_ms": 30.255,
+      "verified_ms": 50.645,
+      "passed": true,
+      "cancel": {
+        "writer_ms": 9.219,
+        "verified_ms": 15.626,
+        "rows": 1003
+      },
+      "publish": {
+        "writer_ms": 7.706,
+        "verified_ms": 14.132,
+        "rows": 1004
+      }
+    },
+    {
+      "acknowledged": 1002,
+      "resumed": 700,
+      "first_commit_ms": 33.867,
+      "verified_ms": 63.305,
+      "passed": true,
+      "cancel": {
+        "writer_ms": 10.073,
+        "verified_ms": 19.284,
+        "rows": 1003
+      },
+      "publish": {
+        "writer_ms": 10.314,
+        "verified_ms": 19.355,
+        "rows": 1004
+      }
+    },
+    {
+      "acknowledged": 1002,
+      "resumed": 700,
+      "first_commit_ms": 27.187,
+      "verified_ms": 59.885,
+      "passed": true,
+      "cancel": {
+        "writer_ms": 11.932,
+        "verified_ms": 18.632,
+        "rows": 1003
+      },
+      "publish": {
+        "writer_ms": 10.716,
+        "verified_ms": 18.018,
+        "rows": 1004
+      }
+    }
+  ],
+  "report": [
+    {
+      "before": {
+        "p95_ms": 22.102,
+        "plan": [
+          "SEARCH payments USING INDEX order_payments (tenant=?)"
+        ]
+      },
+      "after": {
+        "p95_ms": 5.939,
+        "plan": [
+          "SEARCH payments USING COVERING INDEX payment_totals (tenant=?)"
+        ]
+      },
+      "passed": true,
+      "hot_rows": 40000,
+      "total_rows": 50000
+    },
+    {
+      "before": {
+        "p95_ms": 20.631,
+        "plan": [
+          "SEARCH payments USING INDEX order_payments (tenant=?)"
+        ]
+      },
+      "after": {
+        "p95_ms": 7.584,
+        "plan": [
+          "SEARCH payments USING COVERING INDEX payment_totals (tenant=?)"
+        ]
+      },
+      "passed": true,
+      "hot_rows": 40000,
+      "total_rows": 50000
+    },
+    {
+      "before": {
+        "p95_ms": 21.587,
+        "plan": [
+          "SEARCH payments USING INDEX order_payments (tenant=?)"
+        ]
+      },
+      "after": {
+        "p95_ms": 5.139,
+        "plan": [
+          "SEARCH payments USING COVERING INDEX payment_totals (tenant=?)"
+        ]
+      },
+      "passed": true,
+      "hot_rows": 40000,
+      "total_rows": 50000
+    }
+  ],
+  "recovery": [
+    {
+      "ms": 84.297,
+      "manifest": [
+        1417,
+        1633489,
+        "368a5599eca73e3ee0351357b6b96a8d429e2409eb5a5547ff360d2dc536edc8"
+      ],
+      "passed": true
+    },
+    {
+      "ms": 67.464,
+      "manifest": [
+        1417,
+        1633489,
+        "368a5599eca73e3ee0351357b6b96a8d429e2409eb5a5547ff360d2dc536edc8"
+      ],
+      "passed": true
+    },
+    {
+      "ms": 67.105,
+      "manifest": [
+        1417,
+        1633489,
+        "368a5599eca73e3ee0351357b6b96a8d429e2409eb5a5547ff360d2dc536edc8"
+      ],
+      "passed": true
+    }
+  ],
+  "passed": true
+}
