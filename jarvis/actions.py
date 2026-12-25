@@ -14,7 +14,8 @@ from .multilingual import app_command
 def handle_spoken_action(text):
     """Recognize spoken app/search requests; never interpret model output."""
     from .plans import is_sequence
-    if is_sequence(text):
+    from .browser_search import COMMAND
+    if is_sequence(text) or COMMAND.match(text.strip()):
         return None
     if proposal_blocked(text):
         return None
@@ -80,4 +81,87 @@ def open_app(name):
     except OSError as exc:
         return f"Could not open {name}: {exc}"
     return f"Launch requested for {name}."
+
+
+def execute_nlu_step(step, *, task_context=None, cancelled=lambda: False):
+    """Execute one validated ActionStep using existing deterministic JARVIS executors."""
+    from .app_catalog import resolve as resolve_app, close_app as close_app_fn
+    from .plans import verify_launch
+    from .search import search_files
+    from .nlu.entities import get_default_registry
+
+    intent = step.intent
+    target = step.target
+    params = step.parameters or {}
+
+    if intent == 'application.discover':
+        app_name = params.get('application') or target.replace('_', ' ')
+        try:
+            app = resolve_app(app_name)
+            return True, f'Discovered {app.name} at {app.target}.'
+        except ValueError as exc:
+            return False, str(exc)
+
+    if intent == 'application.launch':
+        app_name = params.get('application') or target.replace('_', ' ')
+        res = open_app(app_name)
+        if not res.startswith('Launch requested for '):
+            return False, res
+        verified = verify_launch(app_name, cancelled, timeout=2.0)
+        if task_context is not None:
+            task_context.update_from_verified_result('application.launch', app_name, verified=verified)
+        if not verified:
+            return False, res + ' Window could not be verified in foreground.'
+        return True, res + ' Window verified.'
+
+    if intent == 'application.close':
+        app_name = params.get('application') or target.replace('_', ' ')
+        res = close_app_fn(app_name)
+        ok = res.startswith('Close requested for ') and not res.startswith('Close requested for 0 ')
+        if ok and task_context is not None:
+            task_context.update_from_verified_result('application.close', app_name, verified=True)
+        return ok, res
+
+    if intent in {'browser.navigate', 'browser.search'}:
+        from .browser_search import chrome_path
+        from urllib.parse import urlencode
+        registry = get_default_registry()
+        site_id = params.get('website') or target
+        query = params.get('query', '')
+        url = params.get('url') or registry.website_url(site_id, query=query or None)
+        if not url:
+            return False, f'Could not resolve destination URL for {target!r}.'
+        try:
+            exe = chrome_path()
+            subprocess.Popen([str(exe), url], shell=False)
+            if task_context is not None:
+                task_context.update_from_verified_result(intent, site_id, verified=True, query=query or None, website=site_id)
+            return True, f'Navigation requested to {url}. Results not read.'
+        except (ValueError, OSError) as exc:
+            return False, f'Could not open browser destination: {exc}'
+
+    if intent == 'file.open':
+        query = params.get('query') or params.get('file') or target
+        res = search_files(query)
+        ok = res.startswith('Files in ')
+        if ok and task_context is not None:
+            task_context.update_from_verified_result('file.open', query, verified=True)
+        return ok, res
+
+    if intent == 'folder.open':
+        folder_map = {
+            'downloads': Path.home() / 'Downloads',
+            'documents': Path.home() / 'Documents',
+            'desktop': Path.home() / 'Desktop',
+            'project': Path(r'C:\Git Projects\Jarvis'),
+        }
+        folder_path = folder_map.get(target.casefold())
+        if folder_path is None or not folder_path.is_dir():
+            return False, f'Folder {target!r} is not an approved or available folder.'
+        if task_context is not None:
+            task_context.update_from_verified_result('folder.open', str(folder_path), verified=True)
+        return True, f'Verified folder path: {folder_path}.'
+
+    return False, f'Intent {intent} is not executable in this mode.'
+
 

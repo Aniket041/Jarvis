@@ -7,11 +7,17 @@ from pathlib import Path
 import re
 import stat
 import tempfile
+import threading
 import time
 import xml.etree.ElementTree as ET
 
 
-ROOT = Path(__file__).resolve().parents[1]
+# The standalone guest fixture ships without desktop path helpers.
+import sys
+if getattr(sys, 'frozen', False):
+    from .paths import PROJECT_ROOT as ROOT
+else:
+    ROOT = Path(__file__).resolve().parents[1]
 PAGE_HASH = '5d7806e82869c395f7eb38d934115185706bb008d832c7df19b0bcaca47e2a82'
 STEPS = ('read sample sales', 'create spreadsheet', 'write report')
 EXPECTED = {
@@ -121,6 +127,9 @@ def report_text(group, rows):
     return ('\n'.join(lines) + '\n').encode()
 
 
+_PUBLISH_LOCK = threading.Lock()
+
+
 def _publish(path, content, cancelled):
     """Publish complete bytes without replacing an existing file, even on a concurrent run."""
     _check_path(path)
@@ -138,6 +147,11 @@ def _publish(path, content, cancelled):
                 os.link(scratch, path)
             except FileExistsError:
                 pass
+            except PermissionError:
+                with _PUBLISH_LOCK:
+                    if not path.exists():
+                        os.replace(scratch, path)
+                        scratch = None
         finally:
             if scratch is not None:
                 scratch.unlink(missing_ok=True)
@@ -242,7 +256,7 @@ class Proposal:
     paused: bool = False
 
 
-def report_turn(text, pending, cancelled, *, root=ROOT):
+def report_turn(text, pending, cancelled, *, root=ROOT, checkpoint=None):
     """Accept only a fixed exercise, never a file path or a model-selected task."""
     key = ' '.join(text.casefold().strip('.!? ').split())
     request = re.fullmatch(
@@ -270,7 +284,8 @@ def report_turn(text, pending, cancelled, *, root=ROOT):
             return run_report(pending.group, root=root, inspect_only=True).describe(), pending
         if pending.paused:
             return 'Report paused. Say resume report first.', pending
-        outcome = run_report(pending.group, root=root, cancelled=cancelled, one_step=key == 'next report step')
+        outcome = run_report(pending.group, root=root, cancelled=cancelled,
+                             one_step=key == 'next report step', checkpoint=checkpoint or (lambda step: None))
         if outcome.status == 'Paused' and not cancelled():
             return outcome.describe() + ' Say next report step or confirm report.', pending
         return outcome.describe(), None

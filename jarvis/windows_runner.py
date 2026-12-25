@@ -394,7 +394,9 @@ def ask_password():
         "s=askstring('JARVIS Windows runner', 'JarvisTest guest password', show='*', parent=r); "
         "r.destroy(); sys.exit(1) if not s else sys.stdout.buffer.write(s.encode('utf-8'))"
     )
-    result = subprocess.run([sys.executable, '-I', '-c', prompt], capture_output=True)
+    python = ROOT / '.venv' / 'Scripts' / 'python.exe' if getattr(sys, 'frozen', False) else sys.executable
+    result = subprocess.run([python, '-I', '-c', prompt], capture_output=True,
+                            creationflags=subprocess.CREATE_NO_WINDOW)
     if result.returncode or not result.stdout:
         raise ValueError('Windows test canceled before login.')
     return result.stdout + b'\n'

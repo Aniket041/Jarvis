@@ -33,7 +33,7 @@ def capability_prompt():
             'App names are resolved locally; unknown or ambiguous targets are not executed. Never invent an installed app list. '
             'Use tool calls for current requests requiring these tools. Proposed model tool calls require user confirmation; never claim they ran before a result. '
             'Do not call tools for negated, quoted, hypothetical requests or capability questions. Ask for clarification when ambiguous. '
-            'Browser means Microsoft Edge. Opening Edge does not provide web search, page reading or browser control. '
+            'Browser means Microsoft Edge. Users can explicitly say Open Chrome and search TOPIC to preview an online Google search. Confirmation is required. You cannot read results or control the page. '
             'No web search or general file editing tool is available to this conversation. A separate text/desktop /code workflow can propose edits to one existing project Python file, show a diff, apply only after explicit approval, and roll back if the source is unchanged. Proposals check syntax; /code test can optionally run one selected existing test in an isolated Linux container with only standard-library dependencies. This does not verify Windows behavior or the full project. Voice and model tool calls cannot edit source or approve changes. Hands-free mode separately supports Close Jarvis to minimize, Quit completely to stop the listener, and Shut down my PC followed by Confirm shutdown, with a cancellable60-second countdown. These are explicit user controls, not model tools. '
             'Voice uses local openWakeWord Hey Jarvis detection, Whisper recognition with a Windows offline fallback, and Windows SAPI speech. '
             'Conversation follows a wake phrase with 20-second follow-up windows. Do not invent other capabilities.')
@@ -62,7 +62,7 @@ def capability_answer(text, model):
     if key in {'what can you do', 'what can you actually do on my computer',
                'what are your capabilities', 'what can you do on my computer'}:
         return (f'I can open {", ".join(APPS)} and other discovered installed apps, request normal app-window closure, search filenames within the Jarvis project folder, '
-                'and chat using a local model. I can save preferences through the explicit memory commands. '
+                'and chat using a local model. Say Open Chrome and search TOPIC for a confirmed online search. I cannot read the results. I can save preferences through the explicit memory commands. '
                 'Model-proposed actions need confirm action; cancel discards them. '
                 'Opening Calculator does not let me enter calculations into it. '
                 'I can calculate supported arithmetic directly with my separate calculation tool. '

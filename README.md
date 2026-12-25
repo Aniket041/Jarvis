@@ -2,6 +2,46 @@
 
 A personal assistant for this Windows computer, inspired by the fictional JARVIS. We will build it incrementally, starting with typed conversations, then voice and selected computer actions.
 
+## Chrome search
+
+Say or type **Open Chrome and search YouTube** to search Google for YouTube.
+For videos, try **Open Chrome and search YouTube for Python tutorials**.
+Review the provider and topic, then choose **Confirm action** or **Cancel**.
+Confirmation sends the query online through installed Chrome. JARVIS uses a
+search URL and does not read the results or take over your keyboard or mouse.
+
+### Natural Language Understanding & Action Planning (11D)
+
+JARVIS includes a local-first NLU and structured planning pipeline (`jarvis/nlu/`)
+supporting English, Hindi/Hinglish, and Marathi phrasing, spelling tolerance,
+configurable aliases (`jarvis/nlu/aliases.json`), short-lived task context,
+and multi-step `ActionPlan` previews (`Open crome and search YouTube`). See
+[NLU Architecture](NLU_ARCHITECTURE.md) and [NLU Evaluation](NLU_EVALUATION.md).
+
+## Windows desktop
+
+Double-click **JARVIS** on the Desktop or select it from the Start menu.
+These shortcuts run `.\.venv\Scripts\pythonw.exe -m jarvis --desktop` from
+the project folder. Keep the checkout and virtual environment in place.
+Chat uses local Ollama. A new desktop session opens with the microphone off.
+Opening the shortcut again reveals the current overlay and preserves its listening state.
+
+- Drag the header or orb to move it. Minus collapses to the orb. Click the orb to expand.
+- The microphone starts a voice turn. **Wake words** enables standby. A green dot on the orb means voice is on. Typing from standby turns off voice. Typed and spoken requests have separate confirmation histories.
+- The capsule displays microphone levels during capture. Click it to expand. Its X stops listening. The panel X quits the overlay.
+- **Sample report** previews three local steps. Review before confirming. Pause takes effect between steps and Stop cannot undo completed work.
+- The separate packaged EXE still contains the classic interface. Use the shortcuts for the overlay.
+
+To rebuild the local Windows desktop bundle, run
+`.\.venv\Scripts\python.exe scripts\build_desktop.py` from the project root.
+Build dependencies go in `.cache/desktop-build/tools`. The output is
+`.cache/desktop-build/dist/JARVIS`. Keep the executable and its `_internal`
+folder together. The bundle uses this PC's existing project data and workspace.
+Windows Application Control blocked the unsigned executable on this machine.
+The installed shortcuts use the working source entry point. The packaged
+build still needs trusted signing or administrator review and a successful
+`JARVIS.exe --self-test` before switching launchers.
+
 ## Active plan, 25 December 2026
 
 For a local preview in text or desktop chat, use this example.
@@ -175,7 +215,7 @@ Type `/open notepad` or `/open calculator` at either the text or voice prompt to
 
 ### Hands-free mode (Milestone 5 accepted 2026-11-17)
 
-Windows sign-in startup launches the listener automatically, now minimized to the taskbar (2026-11-19). Clicking X also minimizes while preserving the current listening/paused state; it cancels any pending PC shutdown so its countdown is not hidden. A detected wake phrase restores the window, and an error restores controls. Pause still mutes. **Close Jarvis** speaks an acknowledgment, minimizes and returns to wake standby. The **Quit completely** button or spoken command fully exits; a fully exited program cannot hear a wake phrase. To restart it manually after an explicit exit:
+When Windows sign-in listening is enabled, the launcher requests wake standby in the floating orb. A wake phrase opens the listening capsule. Say **Close Jarvis** to return to standby or **Quit completely** to exit. For the original hands-free controls with device and sensitivity selection, exit the overlay and run the following command.
 
 ```powershell
 .\.venv\Scripts\python.exe -m jarvis --hands-free
@@ -185,7 +225,7 @@ Listening starts automatically. To change microphones, choose Pause, select a mi
 
 The microphone must remain active to detect the wake phrase. During standby, a local openWakeWord detector processes audio without Whisper transcription or command dispatch. After detection, JARVIS captures one command, closes the microphone, transcribes and answers, then opens a fresh 20-second follow-up window without requiring another wake phrase. After 20 seconds with no captured request it returns to standby. Captures reaching ten seconds are discarded without transcription or action; use a shorter command. No raw audio is saved. False activations and missed wakes are still possible and require live-room testing.
 
-**Command sensitivity** affects command capture after waking, not the wake detector. Choose Low for noisy command capture. The meter shows microphone input, not wake activation. Pause / mute cancels undispatched work; processing or speech already underway may finish. Quit completely waits for cleanup. The ordinary desktop mode remains silent.
+The classic hands-free controls include a sensitivity selector and an input meter. Choose Low for noisy command capture. Processing and speech already underway may finish after mute.
 
 The dedicated detector and its three ONNX assets are installed on this computer. For a new setup, install requirements and run:
 
@@ -215,7 +255,7 @@ Launch the desktop in a normal PowerShell terminal:
 .\.venv\Scripts\python.exe -m jarvis --desktop
 ```
 
-The desktop supports typed conversation, app/search commands, a Preferences button, and Reset chat. It does not record audio or play speech. Model calls run in a worker thread so the window stays responsive; requests are processed one at a time. Desktop and audio launch options cannot be combined. Close the window to exit. Tk startup was checked successfully outside the restricted agent sandbox; desktop display, live conversation, preference persistence, and responsiveness have since been user-confirmed.
+Use the menu for Preferences and Reset chat. Typed requests run one at a time on a worker thread. The classic desktop remains available with `--desktop --classic`.
 
 Use these explicit commands in desktop, text mode, or at the voice mode's typed prompt:
 
@@ -474,7 +514,7 @@ Temporary diagnostics: in standby, detected sound without a wake produces a Wake
 
 ## Desktop appearance (2026-11-19)
 
-Text and voice windows share a dark navy/teal theme, a separate status card, readable speaker labels and larger controls. Windows are resizable and initial sizing accounts for display scaling. For quiet visual review, run `.\.venv\Scripts\python.exe -m jarvis --hands-free --paused`; text mode remains `--desktop`. No new UI dependencies.
+The original navy and teal controls are available with `--desktop --classic` and `--hands-free --paused`. The purple overlay uses PySide6 Essentials and Qt Quick.
 
 ### Purple particle-orb design
 

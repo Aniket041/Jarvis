@@ -56,6 +56,10 @@ def run_desktop(session, store):
 
     root = tk.Tk()
     root.title('JARVIS - Desktop')
+    import sys
+    if getattr(sys, 'frozen', False):
+        from pathlib import Path
+        root.iconbitmap(str(Path(sys._MEIPASS) / 'Jarvis.ico'))
     from .ui_theme import apply_theme, header, status_card, style_transcript, insert_message
     apply_theme(root)
     display_scale = max(1.0, root.winfo_fpixels('1i') / 96)

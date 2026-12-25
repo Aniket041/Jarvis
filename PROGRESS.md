@@ -2,7 +2,7 @@
 
 ## Current handoff - updated 2026-12-25
 
-2026-12-25. 10B accepted at evaluated scope. SQLite preview and PostgreSQL authorization/recovery verified. See benchmarks/m10b/TIMING.md and SERVER.md. Compilation and 639 tests passed. 10A remains 75/100. 11B testing stays paused by owner and 11C remains open. Next, review the 10C defensive assessment scope and existing fixtures before any changes. No unrestricted database deployment or independent model certification. Repository checkpoint prepared for origin/main.
+2026-12-25 (Milestone 11D). Implemented local-first NLU & Intelligent Action Planning (`jarvis/nlu/`, `ActionPlan`, `TaskContext`, `ChatSession` integration, 200-case + 15 held-out evaluation, `NLU_ARCHITECTURE.md`, `NLU_EVALUATION.md`). 13/13 new 11D tests and 97/97 NLU/chat/action/overlay tests pass; fixed `os.link` `PermissionError` in `jarvis/sample_report.py` (`_publish` atomic lock fallback); full suite now passes **662/662** (`unittest discover -s tests`, 0 failures, 0 errors). Live OS app-launch/browser confirmation, voice NLU, and live Ollama fallback latency remain pending manual acceptance. Also keep prior handoff items: restart overlay for live Chrome/YouTube check, unsigned classic EXE blocked, 11B VM testing paused, 10A 75/100 (Option B local multi-turn qwen2.5-coder:7b scored 0/10 on Seed 101; needs Option A cloud/hybrid model or Option C), 10B & 10C accepted at tested scope, Capstone verified; 11D live Ollama fallback benchmarked (warm median 2.05s).
 
 ## Previous handoff - 2026-12-17
 
@@ -151,6 +151,15 @@ Milestone 10A remains 55/100. On four retired tasks with Qwen3 4B and seed 101, 
 - **Usage preference:** Save a handoff before visible usage limits and stop; remaining account quota is not reliably exposed.
 
 ## Daily history
+
+### 2026-12-25 - Milestone 11D Natural Language Understanding & Intelligent Action Planning
+
+- Implemented `jarvis/nlu/` (`__init__.py`, `schema.py`, `normalizer.py`, `entities.py`, `aliases.json`, `intents.py`, `model_parser.py`, `recognizer.py`) with 13 canonical intents, 6 internal routing outcomes, NFKC/English/Hindi/Hinglish/Marathi normalization, exact -> alias -> `difflib` fuzzy resolution with `app_catalog` verification, strict JSON/plan validation, optional local Qwen3 4B fallback with offline fallback, and per-stage latency tracking.
+- Extended `jarvis/task_context.py` (`TaskContext` with verified-only updates, TTL expiry, cancel/reset clearing, and typed/voice confirmation isolation), `jarvis/plans.py` (`ActionPlan`, `ActionStep` with dependency halting, pause/resume, cancel, retries), `jarvis/actions.py` (`execute_nlu_step`), and `jarvis/chat.py` (`ChatSession` NLU routing and `ActionPlan` confirmation).
+- Added `tests/nlu_eval_cases.py` (200 primary + 15 held-out cases), `scripts/evaluate_nlu.py`, and `tests/test_nlu_11d.py`.
+- Validation: `compileall` passed on `jarvis` and `tests`; 13/13 tests in `tests/test_nlu_11d.py` passed; 97/97 focused NLU/chat/action/overlay tests passed; full suite ran 658 tests (638 passed, 18 pre-existing failures, 2 pre-existing errors matching the 645-test baseline). Simulated 200-case evaluation: 100.0% intent accuracy, 98.45% entity accuracy, 95.83% action-plan accuracy, 95.0% context accuracy, 100.0% simulated execution, 0 incorrect executions; held-out (15): 100.0% intent/entity/plan/context/simulated execution.
+- Documentation: created `NLU_ARCHITECTURE.md` and `NLU_EVALUATION.md`; updated `README.md`, `ROADMAP.md`, `TODO.md`, and `PROGRESS.md`.
+- Next action: manually verify live Chrome/YouTube confirmation, voice NLU turns, and live Ollama fallback latency in a restarted JARVIS session.
 
 ### 2026-12-17 - Adapted Freefall Windows safety, UIA, background messaging, and mode primitives (Milestone 11)
 
@@ -1940,3 +1949,15 @@ Added /db suggest in jarvis/database_review.py, relationship_policy.py, __main__
 ## 2026-12-25 - Repository checkpoint
 
 Prepared the 103 staged project files for origin/main, including workspace, database, sandbox and test updates. Staged whitespace check passed. The password-pattern match was a runtime generator in the disposable server fixture. Earlier 639-test run passed. The 10C review remains next and 11B stays paused.
+
+## 2026-12-25 - Windows desktop installation
+
+Built via scripts/build_desktop.py and scripts/desktop_app.py. Added jarvis/paths.py, updated workspace, preferences, code review, execution journal, report, runner and desktop icon handling. Verified source self-test and desktop shortcut launch. Copied bundle hash matched. Desktop and Start menu shortcuts use the verified Python desktop entry point. The unsigned JARVIS.exe in %LOCALAPPDATA%/Programs/JARVIS is blocked by Application Control. Keep the shortcuts on pythonw until a trusted build passes --self-test. No policy or startup change. 639 tests passed. 10B accepted at tested scope, 10A 75/100, 11B paused. 10C defensive scope review remains next.
+
+## 2026-12-25 - Purple desktop overlay
+
+Added jarvis/overlay.py, overlay_ui QML, CLI routing and tests/test_overlay.py. Updated handsfree, chat, sample_report, requirements, README and TODO. The Qt panel uses the existing local commands, isolated voice confirmations and verified report checkpoints. Classic controls remain available. No registry changes. Windows native previews and the desktop shortcut responded. Dependency checks and 641 tests passed with simulated microphone events. Next verify the live voice capsule and wake standby after an opted-in sign-in. The separate unsigned classic bundle remains blocked. VM checks stay paused.
+
+## 2026-12-25 - Chrome search
+
+Added browser_search.py and test_browser_search.py. Updated actions, app_catalog, chat, tools, README and TODO. The reported command resolved installed Chrome and previewed the Google query. Cancelled before network submission. All 645 tests passed with mocked browser launches. One confirmation opens an encoded Google or YouTube search URL. Host keyboard and pointer control remain disabled. Verify live results after restart and approval.

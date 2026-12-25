@@ -1,6 +1,7 @@
 """Project records for one local Windows account. Saved text is never executed."""
 from contextlib import closing, contextmanager
 from pathlib import Path
+from .paths import PROJECT_ROOT
 import re
 import sqlite3
 import unicodedata
@@ -8,7 +9,7 @@ import uuid
 from . import project_memory, project_jobs
 
 
-ROOT = Path(__file__).resolve().parents[1] / 'data' / 'workspace'
+ROOT = PROJECT_ROOT / 'data' / 'workspace'
 HELP = (
     '/project new NAME | /project list | /project resume [NAME] | /project status\n'
     '/project require TEXT | /project task TEXT | /project done ID | /project reopen ID\n'

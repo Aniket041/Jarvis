@@ -4,11 +4,12 @@ import json
 import msvcrt
 import os
 from pathlib import Path
+from .paths import PROJECT_ROOT
 import re
 import subprocess
 import tempfile
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = PROJECT_ROOT
 
 
 class ExecutionJournal:

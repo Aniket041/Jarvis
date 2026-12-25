@@ -2,9 +2,10 @@
 
 from contextlib import closing
 from pathlib import Path
+from .paths import PROJECT_ROOT
 import sqlite3
 
-MEMORY_PATH = Path(__file__).resolve().parents[1] / 'data' / 'preferences.sqlite3'
+MEMORY_PATH = PROJECT_ROOT / 'data' / 'preferences.sqlite3'
 KEYS = {'name', 'language', 'response_style'}
 HELP = '/remember name=Alex (also language, response_style); /memory; /forget name; /forget all'
 

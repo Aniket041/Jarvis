@@ -1,5 +1,28 @@
 # Daily tasks
 
+## 2026-12-25 Milestone 11D — NLU & Intelligent Action Planning
+
+- [x] Implement `jarvis/nlu/` (`normalizer.py`, `entities.py`, `aliases.json`, `intents.py`, `schema.py`, `model_parser.py`, `recognizer.py`).
+- [x] Extend `jarvis/plans.py` (`ActionPlan`, `ActionStep`), `jarvis/task_context.py` (`TaskContext`), `jarvis/actions.py`, and `jarvis/chat.py`.
+- [x] Add 200-case + 15 held-out evaluation (`scripts/evaluate_nlu.py`, `tests/nlu_eval_cases.py`) and `tests/test_nlu_11d.py`.
+- [x] Document architecture and evaluation in `NLU_ARCHITECTURE.md` and `NLU_EVALUATION.md`.
+- [ ] Perform live manual acceptance for NLU-routed Chrome/YouTube confirmation, voice NLU, and live Ollama fallback latency.
+
+## 2026-12-25 Chrome search
+
+- [x] Recognize the reported Chrome command, check the installed executable and preview the online search before confirmation.
+- [ ] Check live Google and YouTube result pages after explicit confirmation in a restarted JARVIS session.
+
+## 2026-12-25 desktop overlay
+
+- [x] Connected panel, floating orb and voice capsule. Verified native layout, offline controls and launch from the Windows desktop shortcut.
+- [ ] Confirm microphone, audible reply and return to standby in the overlay on the next live session. Verify opted-in sign-in startup.
+
+## 2026-12-25 desktop installation
+
+- [x] Built and copied the Windows JARVIS folder bundle. Verified Desktop and Start menu shortcuts using the signed Python runtime. Desktop window responded.
+- [ ] Windows Application Control blocked the unsigned JARVIS.exe. Require a trusted publisher build or administrator review before testing the packaged executable and updating shortcuts.
+
 ## 2026-12-24 active tasks
 
 - [x] Implement 12B-E project recall, permission controls, background job queue and resource routes. Real local recall and desktop integration passed.

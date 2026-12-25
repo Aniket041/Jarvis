@@ -1,0 +1,226 @@
+{
+  "applications": {
+    "google chrome": {
+      "canonical_id": "google_chrome",
+      "display_name": "Google Chrome",
+      "is_browser": true,
+      "aliases": [
+        "chrome",
+        "crome",
+        "chrom",
+        "gchrome",
+        "google chrome",
+        "google crome",
+        "google browser",
+        "क्रोम"
+      ]
+    },
+    "microsoft edge": {
+      "canonical_id": "microsoft_edge",
+      "display_name": "Microsoft Edge",
+      "is_browser": true,
+      "aliases": [
+        "edge",
+        "ms edge",
+        "microsoft edge",
+        "browser",
+        "the browser",
+        "my browser",
+        "एज",
+        "ब्राउज़र",
+        "ब्राउजर",
+        "ब्राउझर"
+      ]
+    },
+    "visual studio code": {
+      "canonical_id": "visual_studio_code",
+      "display_name": "Visual Studio Code",
+      "is_browser": false,
+      "aliases": [
+        "vscode",
+        "vs code",
+        "visual studio code",
+        "code editor",
+        "वीएस कोड"
+      ]
+    },
+    "notepad": {
+      "canonical_id": "notepad",
+      "display_name": "Notepad",
+      "is_browser": false,
+      "aliases": [
+        "notepad",
+        "note pad",
+        "notpad",
+        "notepd",
+        "नोटपैड",
+        "नोटपॅड"
+      ]
+    },
+    "calculator": {
+      "canonical_id": "calculator",
+      "display_name": "Calculator",
+      "is_browser": false,
+      "aliases": [
+        "calculator",
+        "calc",
+        "calci",
+        "calculater",
+        "calculatr",
+        "कैलकुलेटर",
+        "कॅल्क्युलेटर"
+      ]
+    },
+    "paint": {
+      "canonical_id": "paint",
+      "display_name": "Paint",
+      "is_browser": false,
+      "aliases": [
+        "paint",
+        "ms paint",
+        "mspaint",
+        "पेंट"
+      ]
+    },
+    "command prompt": {
+      "canonical_id": "command_prompt",
+      "display_name": "Command Prompt",
+      "is_browser": false,
+      "aliases": [
+        "cmd",
+        "command prompt",
+        "terminal"
+      ]
+    },
+    "outlook": {
+      "canonical_id": "outlook",
+      "display_name": "Outlook",
+      "is_browser": false,
+      "aliases": [
+        "outlook",
+        "microsoft outlook",
+        "mail app"
+      ]
+    },
+    "file explorer": {
+      "canonical_id": "file_explorer",
+      "display_name": "File Explorer",
+      "is_browser": false,
+      "aliases": [
+        "explorer",
+        "file explorer",
+        "windows explorer"
+      ]
+    }
+  },
+  "websites": {
+    "youtube": {
+      "canonical_id": "youtube",
+      "display_name": "YouTube",
+      "url": "https://www.youtube.com",
+      "search_url": "https://www.youtube.com/results?search_query={query}",
+      "aliases": [
+        "youtube",
+        "you tube",
+        "yt",
+        "youtbe",
+        "youtub",
+        "यूट्यूब"
+      ]
+    },
+    "google": {
+      "canonical_id": "google",
+      "display_name": "Google",
+      "url": "https://www.google.com",
+      "search_url": "https://www.google.com/search?q={query}",
+      "aliases": [
+        "google",
+        "gogle",
+        "google search",
+        "गूगल"
+      ]
+    },
+    "github": {
+      "canonical_id": "github",
+      "display_name": "GitHub",
+      "url": "https://github.com",
+      "search_url": "https://github.com/search?q={query}",
+      "aliases": [
+        "github",
+        "git hub"
+      ]
+    },
+    "gmail": {
+      "canonical_id": "gmail",
+      "display_name": "Gmail",
+      "url": "https://mail.google.com",
+      "aliases": [
+        "gmail",
+        "g mail",
+        "google mail"
+      ]
+    },
+    "wikipedia": {
+      "canonical_id": "wikipedia",
+      "display_name": "Wikipedia",
+      "url": "https://en.wikipedia.org",
+      "search_url": "https://en.wikipedia.org/w/index.php?search={query}",
+      "aliases": [
+        "wikipedia",
+        "wiki"
+      ]
+    }
+  },
+  "folders": {
+    "downloads": {
+      "canonical_id": "downloads",
+      "display_name": "Downloads",
+      "aliases": [
+        "downloads",
+        "download",
+        "downloads folder",
+        "download folder"
+      ]
+    },
+    "documents": {
+      "canonical_id": "documents",
+      "display_name": "Documents",
+      "aliases": [
+        "documents",
+        "document",
+        "documents folder",
+        "my documents"
+      ]
+    },
+    "desktop": {
+      "canonical_id": "desktop",
+      "display_name": "Desktop",
+      "aliases": [
+        "desktop",
+        "desktop folder"
+      ]
+    },
+    "project": {
+      "canonical_id": "project",
+      "display_name": "Jarvis Project Folder",
+      "aliases": [
+        "project",
+        "project folder",
+        "jarvis folder",
+        "workspace"
+      ]
+    }
+  },
+  "shortcuts": {
+    "ctrl+s": ["ctrl s", "ctrl+s", "control s", "save shortcut"],
+    "ctrl+c": ["ctrl c", "ctrl+c", "control c"],
+    "ctrl+v": ["ctrl v", "ctrl+v", "control v"],
+    "ctrl+x": ["ctrl x", "ctrl+x", "control x"],
+    "ctrl+z": ["ctrl z", "ctrl+z", "control z"],
+    "ctrl+f": ["ctrl f", "ctrl+f", "control f"],
+    "ctrl+t": ["ctrl t", "ctrl+t", "control t"],
+    "ctrl+w": ["ctrl w", "ctrl+w", "control w"],
+    "alt+tab": ["alt tab", "alt+tab"],
+    "alt+f4": ["alt f4", "alt+f4"]
+  }
+}

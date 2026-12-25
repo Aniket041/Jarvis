@@ -3,6 +3,7 @@ from dataclasses import dataclass
 import difflib
 import os
 from pathlib import Path
+from .paths import PROJECT_ROOT
 import re
 import tempfile
 import uuid
@@ -10,7 +11,7 @@ from .code_provider import CodeRouter, MAX_BYTES
 from .code_diagnostics import mutable_cache_arguments, read_before_assignment
 from .review_store import ReviewStore
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = PROJECT_ROOT
 
 
 def review_warnings(candidate):

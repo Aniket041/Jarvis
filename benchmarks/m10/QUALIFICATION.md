@@ -26,3 +26,11 @@ For every task in each run, record four booleans and a reference to the evidence
 - Recovery requires the predeclared failure case and recovery checks to pass with state and unrelated edits preserved.
 
 Record mandatory checks separately from task results. Require all four dimensions for a task pass, at least nine passes in each run and every mandatory check. Publish all failed dimensions and interventions. An internal reviewer must inspect the raw evidence before recording the decision in ROADMAP.md.
+
+## Option B Addendum (2026-12-25 — User-Authorized Local Multi-Turn Repair)
+
+Per owner authorization on 2026-12-25:
+- Stay 100% local using installed Ollama models (`qwen2.5-coder:7b` or `qwen3:4b-instruct-2507-q4_K_M`, no cloud APIs).
+- Re-freeze the 10A manifest with the current `jarvis/execution_journal.py`.
+- Allow bounded multi-turn test-feedback repair: up to 3 attempts per task (initial generation + up to 2 diagnostic/traceback repair turns) within a shared 180-second generation budget per task, executed in disposable network-disabled WSL containers (`jarvis.isolated_runner`).
+- Retain all raw responses, retry counts, and container cleanup receipts; never edit generated code manually or relax the `9/10` pass gate across both seeds (`101` and `202`).

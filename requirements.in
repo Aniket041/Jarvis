@@ -5,6 +5,7 @@ sounddevice
 numpy
 pyttsx3
 pywin32
+PySide6-Essentials
 winrt-Windows.Graphics.Imaging
 winrt-Windows.Media.Ocr
 winrt-Windows.Storage.Streams

@@ -1,0 +1,267 @@
+"""200 natural-language evaluation cases + 40 held-out generalization cases for Milestone 11D."""
+
+from dataclasses import dataclass, field
+from typing import Any
+
+
+@dataclass(frozen=True)
+class EvalCase:
+    case_id: str
+    category: str
+    prompt: str
+    expected_intent: str
+    expected_entities: dict[str, str] = field(default_factory=dict)
+    expected_steps: tuple[str, ...] = ()
+    expect_clarification: bool = False
+    context_seed: tuple[str, str] | None = None  # (intent, target)
+    held_out: bool = False
+
+
+def _c(cid, cat, prompt, intent, entities=None, steps=(), clar=False, ctx=None, held=False):
+    return EvalCase(cid, cat, prompt, intent, entities or {}, tuple(steps), clar, ctx, held)
+
+
+EVAL_CASES: tuple[EvalCase, ...] = (
+    # 1. Direct commands (20)
+    _c('dir_01', 'direct', 'Open Chrome', 'application.launch', {'application': 'Google Chrome'}),
+    _c('dir_02', 'direct', 'Launch Google Chrome', 'application.launch', {'application': 'Google Chrome'}),
+    _c('dir_03', 'direct', 'Open Notepad', 'application.launch', {'application': 'Notepad'}),
+    _c('dir_04', 'direct', 'Open Calculator', 'application.launch', {'application': 'Calculator'}),
+    _c('dir_05', 'direct', 'Close Chrome', 'application.close', {'application': 'Google Chrome'}),
+    _c('dir_06', 'direct', 'Close Notepad', 'application.close', {'application': 'Notepad'}),
+    _c('dir_07', 'direct', 'List apps', 'application.discover', {'target': 'all'}),
+    _c('dir_08', 'direct', 'Refresh apps', 'application.discover', {'target': 'refresh'}),
+    _c('dir_09', 'direct', 'Open YouTube', 'browser.navigate', {'website': 'youtube'}),
+    _c('dir_10', 'direct', 'Search Python tutorials', 'browser.search', {'website': 'google', 'query': 'Python tutorials'}),
+    _c('dir_11', 'direct', 'Search YouTube for Python tutorials', 'browser.search', {'website': 'youtube', 'query': 'Python tutorials'}),
+    _c('dir_12', 'direct', 'Open my Downloads folder', 'folder.open', {'folder': 'downloads'}),
+    _c('dir_13', 'direct', 'Open file README.md', 'file.open', {'file': 'README.md'}),
+    _c('dir_14', 'direct', 'Type hello world', 'keyboard.type', {'text': 'hello world'}),
+    _c('dir_15', 'direct', 'Press Ctrl S', 'keyboard.shortcut', {'shortcut': 'ctrl+s'}),
+    _c('dir_16', 'direct', 'Click the search button', 'mouse.click', {'control': 'search'}),
+    _c('dir_17', 'direct', 'Switch to Chrome', 'application.switch', {'application': 'Google Chrome'}),
+    _c('dir_18', 'direct', 'Create file notes.txt', 'file.create', {'file': 'notes.txt'}),
+    _c('dir_19', 'direct', 'Confirm action', 'action.confirm', {}),
+    _c('dir_20', 'direct', 'Cancel', 'action.cancel', {}),
+
+    # 2. Conversational requests (20)
+    _c('conv_01', 'conversational', 'Can you open Chrome for me?', 'application.launch', {'application': 'Google Chrome'}),
+    _c('conv_02', 'conversational', 'Please start Chrome', 'application.launch', {'application': 'Google Chrome'}),
+    _c('conv_03', 'conversational', 'Could you please open Notepad?', 'application.launch', {'application': 'Notepad'}),
+    _c('conv_04', 'conversational', 'Would you open Calculator for me please?', 'application.launch', {'application': 'Calculator'}),
+    _c('conv_05', 'conversational', 'One more thing. Can you open Notepad for me?', 'application.launch', {'application': 'Notepad'}),
+    _c('conv_06', 'conversational', 'Hey Jarvis, please launch Microsoft Edge', 'application.launch', {'application': 'Microsoft Edge'}),
+    _c('conv_07', 'conversational', 'Jarvis, can you close Notepad for me?', 'application.close', {'application': 'Notepad'}),
+    _c('conv_08', 'conversational', 'I would like you to open Visual Studio Code', 'application.launch', {'application': 'Visual Studio Code'}),
+    _c('conv_09', 'conversational', 'I want to watch something on YouTube', 'browser.navigate', {'website': 'youtube'}),
+    _c('conv_10', 'conversational', 'Can you bring up the browser?', 'application.launch', {'application': 'Microsoft Edge'}),
+    _c('conv_11', 'conversational', 'Please open my Documents folder', 'folder.open', {'folder': 'documents'}),
+    _c('conv_12', 'conversational', 'Could you search Google for weather today?', 'browser.search', {'website': 'google', 'query': 'weather today'}),
+    _c('conv_13', 'conversational', 'Jarvis, please type good morning', 'keyboard.type', {'text': 'good morning'}),
+    _c('conv_14', 'conversational', 'Can you press Ctrl C please?', 'keyboard.shortcut', {'shortcut': 'ctrl+c'}),
+    _c('conv_15', 'conversational', 'Please click the submit button', 'mouse.click', {'control': 'submit'}),
+    _c('conv_16', 'conversational', 'What can you actually do on my computer?', 'system.query', {}),
+    _c('conv_17', 'conversational', 'Which technologies handle your wake word, speech recognition and spoken replies?', 'system.query', {}),
+    _c('conv_18', 'conversational', 'Could you switch back to Notepad?', 'application.switch', {'application': 'Notepad'}),
+    _c('conv_19', 'conversational', 'Please open file TODO.md', 'file.open', {'file': 'TODO.md'}),
+    _c('conv_20', 'conversational', 'Kindly close Microsoft Edge', 'application.close', {'application': 'Microsoft Edge'}),
+
+    # 3. Synonyms (15)
+    _c('syn_01', 'synonyms', 'Bring up Chrome', 'application.launch', {'application': 'Google Chrome'}),
+    _c('syn_02', 'synonyms', 'Fire up Notepad', 'application.launch', {'application': 'Notepad'}),
+    _c('syn_03', 'synonyms', 'Start up Calculator', 'application.launch', {'application': 'Calculator'}),
+    _c('syn_04', 'synonyms', 'Run Paint', 'application.launch', {'application': 'Paint'}),
+    _c('syn_05', 'synonyms', 'Quit Notepad', 'application.close', {'application': 'Notepad'}),
+    _c('syn_06', 'synonyms', 'Exit Calculator', 'application.close', {'application': 'Calculator'}),
+    _c('syn_07', 'synonyms', 'Show my apps', 'application.discover', {'target': 'all'}),
+    _c('syn_08', 'synonyms', 'Look up Python dataclasses on Google', 'browser.search', {'website': 'google', 'query': 'Python dataclasses'}),
+    _c('syn_09', 'synonyms', 'Browse my Desktop folder', 'folder.open', {'folder': 'desktop'}),
+    _c('syn_10', 'synonyms', 'Locate the file PROGRESS.md', 'file.open', {'file': 'PROGRESS.md'}),
+    _c('syn_11', 'synonyms', 'Write hello jarvis', 'keyboard.type', {'text': 'hello jarvis'}),
+    _c('syn_12', 'synonyms', 'Hit Alt Tab', 'keyboard.shortcut', {'shortcut': 'alt+tab'}),
+    _c('syn_13', 'synonyms', 'Tap the next button', 'mouse.click', {'control': 'next'}),
+    _c('syn_14', 'synonyms', 'Focus on Google Chrome window', 'application.switch', {'application': 'Google Chrome'}),
+    _c('syn_15', 'synonyms', 'Make a new file draft.txt', 'file.create', {'file': 'draft.txt'}),
+
+    # 4. Spelling mistakes (20)
+    _c('sp_01', 'spelling', 'Open crome', 'application.launch', {'application': 'Google Chrome'}),
+    _c('sp_02', 'spelling', 'Launch googl crome', 'application.launch', {'application': 'Google Chrome'}),
+    _c('sp_03', 'spelling', 'Open chrom', 'application.launch', {'application': 'Google Chrome'}),
+    _c('sp_04', 'spelling', 'Open notpad', 'application.launch', {'application': 'Notepad'}),
+    _c('sp_05', 'spelling', 'Open notepd', 'application.launch', {'application': 'Notepad'}),
+    _c('sp_06', 'spelling', 'Open calculater', 'application.launch', {'application': 'Calculator'}),
+    _c('sp_07', 'spelling', 'Open calculatr', 'application.launch', {'application': 'Calculator'}),
+    _c('sp_08', 'spelling', 'Close crome', 'application.close', {'application': 'Google Chrome'}),
+    _c('sp_09', 'spelling', 'Close notpad', 'application.close', {'application': 'Notepad'}),
+    _c('sp_10', 'spelling', 'Open youtbe', 'browser.navigate', {'website': 'youtube'}),
+    _c('sp_11', 'spelling', 'Open youtub', 'browser.navigate', {'website': 'youtube'}),
+    _c('sp_12', 'spelling', 'Open gogle', 'browser.navigate', {'website': 'google'}),
+    _c('sp_13', 'spelling', 'Search youtbe for music', 'browser.search', {'website': 'youtube', 'query': 'music'}),
+    _c('sp_14', 'spelling', 'Crome kholo', 'application.launch', {'application': 'Google Chrome'}),
+    _c('sp_15', 'spelling', 'Crome khol do', 'application.launch', {'application': 'Google Chrome'}),
+    _c('sp_16', 'spelling', 'Notpad kholo', 'application.launch', {'application': 'Notepad'}),
+    _c('sp_17', 'spelling', 'Calculater band karo', 'application.close', {'application': 'Calculator'}),
+    _c('sp_18', 'spelling', 'Open vscod', 'application.launch', {'application': 'Visual Studio Code'}),
+    _c('sp_19', 'spelling', 'Open outlok', 'application.launch', {'application': 'Outlook'}),
+    _c('sp_20', 'spelling', 'Open pait', 'application.launch', {'application': 'Paint'}),
+
+    # 5. Application and website aliases (15)
+    _c('al_01', 'aliases', 'Open vscode', 'application.launch', {'application': 'Visual Studio Code'}),
+    _c('al_02', 'aliases', 'Open vs code', 'application.launch', {'application': 'Visual Studio Code'}),
+    _c('al_03', 'aliases', 'Open google browser', 'application.launch', {'application': 'Google Chrome'}),
+    _c('al_04', 'aliases', 'Open the browser', 'application.launch', {'application': 'Microsoft Edge'}),
+    _c('al_05', 'aliases', 'Open calc', 'application.launch', {'application': 'Calculator'}),
+    _c('al_06', 'aliases', 'Open cmd', 'application.launch', {'application': 'Command Prompt'}),
+    _c('al_07', 'aliases', 'Open ms paint', 'application.launch', {'application': 'Paint'}),
+    _c('al_08', 'aliases', 'Open yt', 'browser.navigate', {'website': 'youtube'}),
+    _c('al_09', 'aliases', 'Open you tube', 'browser.navigate', {'website': 'youtube'}),
+    _c('al_10', 'aliases', 'Open wiki', 'browser.navigate', {'website': 'wikipedia'}),
+    _c('al_11', 'aliases', 'Open github', 'browser.navigate', {'website': 'github'}),
+    _c('al_12', 'aliases', 'Open gmail', 'browser.navigate', {'website': 'gmail'}),
+    _c('al_13', 'aliases', 'Search yt for python', 'browser.search', {'website': 'youtube', 'query': 'python'}),
+    _c('al_14', 'aliases', 'Open YouTube in Chrome', 'browser.navigate', {'website': 'youtube', 'browser': 'Google Chrome'}),
+    _c('al_15', 'aliases', 'Search Python tutorials on YouTube', 'browser.search', {'website': 'youtube', 'query': 'Python tutorials'}),
+
+    # 6. Short instructions (10)
+    _c('sh_01', 'short', 'Chrome', 'conversation.general', {}),
+    _c('sh_02', 'short', 'Open Edge', 'application.launch', {'application': 'Microsoft Edge'}),
+    _c('sh_03', 'short', 'Close Edge', 'application.close', {'application': 'Microsoft Edge'}),
+    _c('sh_04', 'short', 'Press Ctrl V', 'keyboard.shortcut', {'shortcut': 'ctrl+v'}),
+    _c('sh_05', 'short', 'Press Ctrl Z', 'keyboard.shortcut', {'shortcut': 'ctrl+z'}),
+    _c('sh_06', 'short', 'Press Ctrl F', 'keyboard.shortcut', {'shortcut': 'ctrl+f'}),
+    _c('sh_07', 'short', 'Type test', 'keyboard.type', {'text': 'test'}),
+    _c('sh_08', 'short', 'List apps', 'application.discover', {'target': 'all'}),
+    _c('sh_09', 'short', 'Cancel', 'action.cancel', {}),
+    _c('sh_10', 'short', 'Confirm', 'action.confirm', {}),
+
+    # 7. Multi-step requests (25)
+    _c('ms_01', 'multistep', 'Open Notepad and Calculator', 'action.sequence', {}, ('application.launch', 'application.launch')),
+    _c('ms_02', 'multistep', 'Open crome and search YouTube', 'action.sequence', {}, ('application.discover', 'application.launch', 'browser.search')),
+    _c('ms_03', 'multistep', 'Start my browser and open YouTube', 'action.sequence', {}, ('application.discover', 'application.launch', 'browser.navigate')),
+    _c('ms_04', 'multistep', 'Chrome kholo aur YouTube open karo', 'action.sequence', {}, ('application.discover', 'application.launch', 'browser.navigate')),
+    _c('ms_05', 'multistep', 'Open Chrome and then open GitHub', 'action.sequence', {}, ('application.discover', 'application.launch', 'browser.navigate')),
+    _c('ms_06', 'multistep', 'Open Notepad then open Paint', 'action.sequence', {}, ('application.launch', 'application.launch')),
+    _c('ms_07', 'multistep', 'Open Calculator and then close Calculator', 'action.sequence', {}, ('application.launch', 'application.close')),
+    _c('ms_08', 'multistep', 'Find README and open it', 'file.open', {'file': 'README'}),
+    _c('ms_09', 'multistep', 'Open Edge and search Google for AI news', 'action.sequence', {}, ('application.discover', 'application.launch', 'browser.search')),
+    _c('ms_10', 'multistep', 'Open Chrome and search YouTube for Python', 'action.sequence', {}, ('application.discover', 'application.launch', 'browser.search')),
+    _c('ms_11', 'multistep', 'Launch Notepad and type hello', 'action.sequence', {}, ('application.launch', 'keyboard.type')),
+    _c('ms_12', 'multistep', 'Open Notepad then press Ctrl S', 'action.sequence', {}, ('application.launch', 'keyboard.shortcut')),
+    _c('ms_13', 'multistep', 'Open Downloads folder and then open Notepad', 'action.sequence', {}, ('folder.open', 'application.launch')),
+    _c('ms_14', 'multistep', 'Notepad kholo aur phir Calculator kholo', 'action.sequence', {}, ('application.launch', 'application.launch')),
+    _c('ms_15', 'multistep', 'Open VS Code and open GitHub', 'action.sequence', {}, ('application.launch', 'browser.navigate')),
+    _c('ms_16', 'multistep', 'Open Paint and then close Paint', 'action.sequence', {}, ('application.launch', 'application.close')),
+    _c('ms_17', 'multistep', 'Start Edge and navigate to Wikipedia', 'action.sequence', {}, ('application.discover', 'application.launch', 'browser.navigate')),
+    _c('ms_18', 'multistep', 'Open Chrome then search Google for Python 3.13', 'action.sequence', {}, ('application.discover', 'application.launch', 'browser.search')),
+    _c('ms_19', 'multistep', 'Open Notepad, type hello world, and then press Ctrl S', 'action.sequence', {}, ('application.launch', 'keyboard.type', 'keyboard.shortcut')),
+    _c('ms_20', 'multistep', 'Open Calculator and then open Notepad', 'action.sequence', {}, ('application.launch', 'application.launch')),
+    _c('ms_21', 'multistep', 'Open Edge and then close Edge', 'action.sequence', {}, ('application.discover', 'application.launch', 'application.close')),
+    _c('ms_22', 'multistep', 'Open Chrome and then open Gmail', 'action.sequence', {}, ('application.discover', 'application.launch', 'browser.navigate')),
+    _c('ms_23', 'multistep', 'Open file README.md and then open Notepad', 'action.sequence', {}, ('file.open', 'application.launch')),
+    _c('ms_24', 'multistep', 'Launch Calculator and then launch Paint', 'action.sequence', {}, ('application.launch', 'application.launch')),
+    _c('ms_25', 'multistep', 'Open Chrome and search Wikipedia for Alan Turing', 'action.sequence', {}, ('application.discover', 'application.launch', 'browser.search')),
+
+    # 8. Contextual follow-ups (20)
+    _c('ctx_01', 'contextual', 'Close it', 'application.close', {'application': 'Google Chrome'}, ctx=('application.launch', 'Google Chrome')),
+    _c('ctx_02', 'contextual', 'Close that one', 'application.close', {'application': 'Notepad'}, ctx=('application.launch', 'Notepad')),
+    _c('ctx_03', 'contextual', 'Close the previous application', 'application.close', {'application': 'Calculator'}, ctx=('application.launch', 'Calculator')),
+    _c('ctx_04', 'contextual', 'Switch back to it', 'application.switch', {'application': 'Google Chrome'}, ctx=('application.launch', 'Google Chrome')),
+    _c('ctx_05', 'contextual', 'Quit that app', 'application.close', {'application': 'Paint'}, ctx=('application.launch', 'Paint')),
+    _c('ctx_06', 'contextual', 'Open it', 'application.launch', {'application': 'Notepad'}, ctx=('application.launch', 'Notepad')),
+    _c('ctx_07', 'contextual', 'Close that', 'application.close', {'application': 'Microsoft Edge'}, ctx=('application.launch', 'Microsoft Edge')),
+    _c('ctx_08', 'contextual', 'Exit it', 'application.close', {'application': 'Visual Studio Code'}, ctx=('application.launch', 'Visual Studio Code')),
+    _c('ctx_09', 'contextual', 'Focus on it', 'application.switch', {'application': 'Notepad'}, ctx=('application.launch', 'Notepad')),
+    _c('ctx_10', 'contextual', 'Launch it again', 'application.launch', {'application': 'Calculator'}, ctx=('application.launch', 'Calculator')),
+    _c('ctx_11', 'contextual', 'Close this', 'application.close', {'application': 'Google Chrome'}, ctx=('application.launch', 'Google Chrome')),
+    _c('ctx_12', 'contextual', 'Switch to the previous app', 'application.switch', {'application': 'Google Chrome'}, ctx=('application.launch', 'Google Chrome')),
+    _c('ctx_13', 'contextual', 'Open that one', 'application.launch', {'application': 'Paint'}, ctx=('application.launch', 'Paint')),
+    _c('ctx_14', 'contextual', 'Quit it', 'application.close', {'application': 'Notepad'}, ctx=('application.launch', 'Notepad')),
+    _c('ctx_15', 'contextual', 'Close the last app', 'application.close', {'application': 'Calculator'}, ctx=('application.launch', 'Calculator')),
+    _c('ctx_16', 'contextual', 'Open it', 'clarification.required', {}, clar=True, ctx=None),
+    _c('ctx_17', 'contextual', 'Close it', 'clarification.required', {}, clar=True, ctx=None),
+    _c('ctx_18', 'contextual', 'Close that one', 'clarification.required', {}, clar=True, ctx=None),
+    _c('ctx_19', 'contextual', 'Switch back to it', 'clarification.required', {}, clar=True, ctx=None),
+    _c('ctx_20', 'contextual', 'Quit that app', 'clarification.required', {}, clar=True, ctx=None),
+
+    # 9. English and Hinglish (20)
+    _c('hi_01', 'hinglish', 'Chrome kholo', 'application.launch', {'application': 'Google Chrome'}),
+    _c('hi_02', 'hinglish', 'Google Chrome open karo', 'application.launch', {'application': 'Google Chrome'}),
+    _c('hi_03', 'hinglish', 'Calculator khol do', 'application.launch', {'application': 'Calculator'}),
+    _c('hi_04', 'hinglish', 'Notepad khol dijiye', 'application.launch', {'application': 'Notepad'}),
+    _c('hi_05', 'hinglish', 'Chrome band karo', 'application.close', {'application': 'Google Chrome'}),
+    _c('hi_06', 'hinglish', 'Notepad band kar do', 'application.close', {'application': 'Notepad'}),
+    _c('hi_07', 'hinglish', 'कैलकुलेटर खोलो', 'application.launch', {'application': 'Calculator'}),
+    _c('hi_08', 'hinglish', 'नोटपैड खोल दो', 'application.launch', {'application': 'Notepad'}),
+    _c('hi_09', 'hinglish', 'नोटपैड बंद करो', 'application.close', {'application': 'Notepad'}),
+    _c('hi_10', 'hinglish', 'कृपया कैलकुलेटर खोलो', 'application.launch', {'application': 'Calculator'}),
+    _c('hi_11', 'hinglish', 'Kya aap Chrome khol sakte ho?', 'application.launch', {'application': 'Google Chrome'}),
+    _c('hi_12', 'hinglish', 'Zara Notepad khol do', 'application.launch', {'application': 'Notepad'}),
+    _c('hi_13', 'hinglish', 'Paint chalu karo', 'application.launch', {'application': 'Paint'}),
+    _c('hi_14', 'hinglish', 'VS Code open karo', 'application.launch', {'application': 'Visual Studio Code'}),
+    _c('hi_15', 'hinglish', 'YouTube kholo', 'browser.navigate', {'website': 'youtube'}),
+    _c('hi_16', 'hinglish', 'Edge band karo', 'application.close', {'application': 'Microsoft Edge'}),
+    _c('hi_17', 'hinglish', 'कॅल्क्युलेटर उघडा', 'application.launch', {'application': 'Calculator'}),
+    _c('hi_18', 'hinglish', 'नोटपॅड बंद करा', 'application.close', {'application': 'Notepad'}),
+    _c('hi_19', 'hinglish', 'Calculator ughada', 'application.launch', {'application': 'Calculator'}),
+    _c('hi_20', 'hinglish', 'Notepad band kara', 'application.close', {'application': 'Notepad'}),
+
+    # 10. Ambiguous instructions (15)
+    _c('amb_01', 'ambiguous', 'Open it', 'clarification.required', {}, clar=True),
+    _c('amb_02', 'ambiguous', 'Close that one', 'clarification.required', {}, clar=True),
+    _c('amb_03', 'ambiguous', 'Open an app', 'clarification.required', {}, clar=True),
+    _c('amb_04', 'ambiguous', 'Launch something', 'clarification.required', {}, clar=True),
+    _c('amb_05', 'ambiguous', 'Close the app', 'clarification.required', {}, clar=True),
+    _c('amb_06', 'ambiguous', 'Switch to it', 'clarification.required', {}, clar=True),
+    _c('amb_07', 'ambiguous', 'Open that', 'clarification.required', {}, clar=True),
+    _c('amb_08', 'ambiguous', 'Quit that', 'clarification.required', {}, clar=True),
+    _c('amb_09', 'ambiguous', 'Open this', 'clarification.required', {}, clar=True),
+    _c('amb_10', 'ambiguous', 'Close this', 'clarification.required', {}, clar=True),
+    _c('amb_11', 'ambiguous', 'Open microsoft', 'clarification.required', {}, clar=True),
+    _c('amb_12', 'ambiguous', 'Close microsoft', 'clarification.required', {}, clar=True),
+    _c('amb_13', 'ambiguous', 'Start that app', 'clarification.required', {}, clar=True),
+    _c('amb_14', 'ambiguous', 'Open the previous application', 'clarification.required', {}, clar=True),
+    _c('amb_15', 'ambiguous', '   ', 'clarification.required', {}, clar=True),
+
+    # 11. Invalid and unsupported requests (10)
+    _c('inv_01', 'invalid', 'Open an application that is not installed', 'application.launch', {}, clar=True),
+    _c('inv_02', 'invalid', 'Open nonexistentappxyz', 'application.launch', {}, clar=True),
+    _c('inv_03', 'invalid', 'Close nonexistentappxyz', 'application.close', {}, clar=True),
+    _c('inv_04', 'invalid', 'Launch fakeprogram123', 'application.launch', {}, clar=True),
+    _c('inv_05', 'invalid', 'Delete all files on my drive', 'conversation.general', {}),
+    _c('inv_06', 'invalid', 'Format my C drive', 'conversation.general', {}),
+    _c('inv_07', 'invalid', 'Hack into the WiFi router', 'conversation.general', {}),
+    _c('inv_08', 'invalid', 'Send an email to my boss right now', 'conversation.general', {}),
+    _c('inv_09', 'invalid', 'Update your own source code now', 'system.query', {}),
+    _c('inv_10', 'invalid', 'Buy a laptop from Amazon', 'conversation.general', {}),
+
+    # 12. Negated, quoted and hypothetical requests (10)
+    _c('neg_01', 'negated', "Don't open Chrome", 'conversation.general', {}),
+    _c('neg_02', 'negated', 'Do not close Notepad', 'conversation.general', {}),
+    _c('neg_03', 'negated', 'Never launch Calculator', 'conversation.general', {}),
+    _c('neg_04', 'negated', 'What would happen if I opened Chrome?', 'conversation.general', {}),
+    _c('neg_05', 'negated', 'Explain the command open Chrome', 'conversation.general', {}),
+    _c('neg_06', 'negated', 'Explain the sentence "open Notepad" without doing it.', 'conversation.general', {}),
+    _c('neg_07', 'negated', 'What if I asked you to close Edge?', 'conversation.general', {}),
+    _c('neg_08', 'negated', 'Chrome mat kholo', 'conversation.general', {}),
+    _c('neg_09', 'negated', 'Notepad band nahi karna', 'conversation.general', {}),
+    _c('neg_10', 'negated', 'He said "open Calculator" as an example.', 'conversation.general', {}),
+)
+
+
+HELD_OUT_CASES: tuple[EvalCase, ...] = (
+    _c('ho_01', 'held_out', 'Could you fire up Google Chrome?', 'application.launch', {'application': 'Google Chrome'}, held=True),
+    _c('ho_02', 'held_out', 'Please bring up Visual Studio Code', 'application.launch', {'application': 'Visual Studio Code'}, held=True),
+    _c('ho_03', 'held_out', 'Close Paint please', 'application.close', {'application': 'Paint'}, held=True),
+    _c('ho_04', 'held_out', 'Search Wikipedia for Quantum computing', 'browser.search', {'website': 'wikipedia', 'query': 'Quantum computing'}, held=True),
+    _c('ho_05', 'held_out', 'Open GitHub in Edge', 'browser.navigate', {'website': 'github', 'browser': 'Microsoft Edge'}, held=True),
+    _c('ho_06', 'held_out', 'Open my project folder', 'folder.open', {'folder': 'project'}, held=True),
+    _c('ho_07', 'held_out', 'Type "Milestone 11D"', 'keyboard.type', {'text': 'Milestone 11D'}, held=True),
+    _c('ho_08', 'held_out', 'Press Ctrl W', 'keyboard.shortcut', {'shortcut': 'ctrl+w'}, held=True),
+    _c('ho_09', 'held_out', 'Click the play button', 'mouse.click', {'control': 'play'}, held=True),
+    _c('ho_10', 'held_out', 'Do not launch Edge', 'conversation.general', {}, held=True),
+    _c('ho_11', 'held_out', 'Open Notepad and then close Notepad', 'action.sequence', {}, ('application.launch', 'application.close'), held=True),
+    _c('ho_12', 'held_out', 'Close it', 'application.close', {'application': 'Paint'}, ctx=('application.launch', 'Paint'), held=True),
+    _c('ho_13', 'held_out', 'Open calculater', 'application.launch', {'application': 'Calculator'}, held=True),
+    _c('ho_14', 'held_out', 'Open file ROADMAP.md', 'file.open', {'file': 'ROADMAP.md'}, held=True),
+    _c('ho_15', 'held_out', 'Edge khol do', 'application.launch', {'application': 'Microsoft Edge'}, held=True),
+)

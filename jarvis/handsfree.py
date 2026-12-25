@@ -138,9 +138,9 @@ class HandsFreeLoop:
                 self.emit('notice', 'Conversation idle for 20 seconds. Say Hey Jarvis to start again.')
         return None
 
-    def run(self, cancel):
+    def run(self, cancel, *, awake=False):
         # COM/TTS is initialized and closed on this same worker thread.
-        self.conversation_active = False
+        self.conversation_active = awake
         self.session.clear_task_context()
         engine = self.engine_factory()
         self.acknowledge = engine.acknowledge

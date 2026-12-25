@@ -18,7 +18,7 @@ class App:
 
 
 ALIASES = {'browser': 'microsoft edge', 'the browser': 'microsoft edge',
-           'edge': 'microsoft edge', 'chrome': 'google chrome',
+           'edge': 'microsoft edge', 'chrome': 'google chrome', 'crome': 'google chrome',
            'vs code': 'visual studio code', 'vscode': 'visual studio code',
            'cmd': 'command prompt'}
 # These entries launch scripts/maintenance rather than an ordinary app window.

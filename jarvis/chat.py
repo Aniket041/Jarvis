@@ -6,8 +6,10 @@ import sqlite3
 import time
 from ollama import Client, ResponseError
 from .tools import TOOL_SPECS, ToolRequest, capability_prompt, capability_answer, proposal_blocked
-from .plans import is_sequence, parse_plan, step_succeeded, verify_launch
-from .task_context import reference_from_result, followup_request
+from .plans import is_sequence, parse_plan, step_succeeded, verify_launch, ActionPlan
+from .task_context import reference_from_result, followup_request, TaskContext
+from .nlu import NLURecognizer
+from .nlu.model_parser import LocalModelParser
 from .sample_report import report_turn
 from .workspace import Workspace, parse as parse_project
 from . import resources
@@ -52,6 +54,9 @@ class ChatSession:
         self._plan_generation = 0
         self.pending_tool = None
         self.task_reference = None
+        self.task_context = TaskContext()
+        self.pending_action_plan = None
+        self.nlu = NLURecognizer(model_parser=LocalModelParser(self.client, self.model), allow_llm=False)
 
     def inference_options(self):
         return {"num_ctx": 4096, "num_predict": 256, "temperature": 0.3, "num_gpu": self.gpu_layers}
@@ -71,17 +76,22 @@ class ChatSession:
     def clear_task_context(self):
         self._plan_generation += 1
         self.pending_plan = None
+        self.pending_action_plan = None
         self.pending_report = None
         self.pending_tool = None
         self.task_reference = None
+        self.task_context.clear()
 
     def record_local_action(self, text, answer):
         """Keep voice/slash actions in context and retire any older proposal."""
         self._plan_generation += 1
         self.pending_plan = None
+        self.pending_action_plan = None
         self.pending_report = None
         self.pending_tool = None
         self.task_reference = reference_from_result(answer)
+        if self.task_reference and self.task_reference.kind == 'app':
+            self.task_context.update_from_verified_result('application.launch', self.task_reference.value, verified=True)
         self._remember(text, answer)
 
     def ask(self, text):
@@ -106,7 +116,8 @@ class ChatSession:
         self._plan_generation += 1
         generation = self._plan_generation
         report, self.pending_report = self.pending_report, None
-        response, proposal = report_turn(text, report, lambda: generation != self._plan_generation)
+        options = {'checkpoint': self.report_checkpoint} if hasattr(self, 'report_checkpoint') else {}
+        response, proposal = report_turn(text, report, lambda: generation != self._plan_generation, **options)
         if response is not None:
             if generation == self._plan_generation:
                 self.pending_report = proposal
@@ -153,6 +164,17 @@ class ChatSession:
                         answer += ' Plan finished.'
             self._remember(text, answer)
             return answer
+        from .browser_search import ChromeSearch
+        try:
+            search = ChromeSearch.parse(text)
+        except (ValueError, OSError) as exc:
+            self.clear_task_context()
+            return f'Search not queued. {exc}'
+        if search:
+            self.clear_task_context()
+            self.pending_tool = (search, time.monotonic())
+            return (f'I found Chrome. I can {search.describe()}. This sends the query online. '
+                    'Say confirm action or cancel. Nothing has run yet.')
         if is_sequence(text):
             self.clear_task_context()
             try:
@@ -195,11 +217,71 @@ class ChatSession:
             return factual
         blocked = proposal_blocked(text)
         # Same local fast path in text/desktop and voice, with no model latency.
-        from .actions import handle_spoken_action
+        from .actions import handle_spoken_action, execute_nlu_step, open_app
+        from .app_catalog import close_app
+        action_plan, self.pending_action_plan = self.pending_action_plan, None
+        if action_plan is not None and control in {'confirm action', 'cancel', 'no', 'never mind'}:
+            if control != 'confirm action':
+                action_plan.cancel()
+                answer = 'Action plan cancelled. Nothing further will run.'
+            elif time.monotonic() - action_plan.created > 120:
+                answer = 'Action plan expired. Please state your request again.'
+            else:
+                outcome = action_plan.execute_all(
+                    lambda step: execute_nlu_step(step, task_context=self.task_context, cancelled=lambda: generation != self._plan_generation),
+                    cancelled=lambda: generation != self._plan_generation,
+                )
+                summaries = [f"Step {s['id']} ({s['intent']}): {s['status']} - {s['result'] or s['error']}" for s in outcome['steps']]
+                answer = ' '.join(summaries)
+            self._remember(text, answer)
+            return answer
+        nlu_res = None if blocked else self.nlu.recognize(text, context=self.task_context)
+        if nlu_res is not None and nlu_res.intent == 'action.sequence' and nlu_res.steps:
+            self.clear_task_context()
+            self.pending_action_plan = ActionPlan.from_intent_result(nlu_res)
+            answer = self.pending_action_plan.preview() + ' Say confirm action or cancel.'
+            self._remember(text, answer)
+            return answer
         local = None if blocked else handle_spoken_action(text)
         if local is not None:
             self.record_local_action(text, local)
             return local
+        if nlu_res is not None:
+            if nlu_res.clarification_needed and nlu_res.clarification_question:
+                self._remember(text, nlu_res.clarification_question)
+                return nlu_res.clarification_question
+            if nlu_res.intent in {'keyboard.type', 'keyboard.shortcut', 'mouse.click', 'application.switch', 'file.create'}:
+                answer = (
+                    f'Recognized {nlu_res.intent}, which is preview-only or unsupported for direct chat execution. '
+                    'Live host keyboard/mouse control is disabled.'
+                )
+                self._remember(text, answer)
+                return answer
+            if nlu_res.intent in {'browser.navigate', 'browser.search'}:
+                plan = ActionPlan.from_intent_result(nlu_res)
+                self.clear_task_context()
+                self.pending_action_plan = plan
+                answer = f'I can {nlu_res.intent} ({plan.steps[0].target}). This opens an online destination. Say confirm action or cancel.'
+                self._remember(text, answer)
+                return answer
+            if nlu_res.intent in {'application.launch', 'application.close'} and nlu_res.entities.get('application'):
+                app_name = nlu_res.entities['application']
+                tool_name = 'close_app' if nlu_res.intent == 'application.close' else 'open_app'
+                try:
+                    request = ToolRequest.validate(tool_name, {'name': app_name})
+                except ValueError as exc:
+                    answer = str(exc)
+                    self._remember(text, answer)
+                    return answer
+                self.pending_tool = (request, time.monotonic())
+                answer = f'I can {request.describe()}. Say "confirm action" to proceed, or "cancel". Nothing has run yet.'
+                self._remember(text, answer)
+                return answer
+            if nlu_res.intent in {'file.open', 'folder.open'}:
+                plan = ActionPlan.from_intent_result(nlu_res)
+                ok, answer = execute_nlu_step(plan.steps[0], task_context=self.task_context)
+                self._remember(text, answer)
+                return answer
         prompt = SYSTEM_PROMPT + capability_prompt() + f' Current chat model: {self.model} via local Ollama.'
         if self.preferences is not None:
             try:

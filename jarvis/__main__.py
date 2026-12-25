@@ -88,7 +88,8 @@ def main():
                         help='Optional installed local model for reviewed code only')
     parser.add_argument('--cpu', action='store_true', help='Use CPU-only chat instead of GPU acceleration')
     parser.add_argument("--voice", action="store_true", help="English voice conversation with Enter-to-record controls")
-    parser.add_argument("--desktop", action="store_true", help="Open the quiet text desktop interface")
+    parser.add_argument("--desktop", action="store_true", help="Open the desktop assistant with voice off by default")
+    parser.add_argument("--classic", action="store_true", help="Use the original desktop or hands-free controls")
     parser.add_argument('--hands-free', action='store_true', help='Open hands-free controls and start waiting for Hey Jarvis')
     parser.add_argument('--paused', action='store_true', help='Open hands-free controls with microphone off')
     parser.add_argument('--minimized', action='store_true', help='Start hands-free controls minimized to the taskbar')
@@ -113,6 +114,19 @@ def main():
         from .startup import configure_startup
         print(configure_startup(args.startup))
         return 0
+    if args.classic and not (args.desktop or args.hands_free):
+        parser.error('--classic requires --desktop or --hands-free')
+    startup_overlay = args.hands_free and args.minimized and args.listen and args.input_device is None
+    if (args.desktop or startup_overlay) and not args.classic and args.input_device is None:
+        try:
+            from .overlay import run_overlay
+        except ImportError:
+            pass  # Keep the original interface available without Qt.
+        else:
+            store = PreferenceStore()
+            session = ChatSession(model=args.model, preferences=store, coding_model=args.coding_model,
+                                  gpu_layers=0 if args.cpu else DEFAULT_GPU_LAYERS)
+            return run_overlay(session, store, listen=(startup_overlay or not args.paused))
     if args.hands_free:
         from .handsfree import run_handsfree
         return run_handsfree(ChatSession(model=args.model, preferences=PreferenceStore(), gpu_layers=0 if args.cpu else DEFAULT_GPU_LAYERS), device=args.input_device, listen=not args.paused, minimized=args.minimized)
